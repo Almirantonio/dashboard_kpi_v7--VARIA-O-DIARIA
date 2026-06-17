@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Dashboard KPI | Evolução Diária</title>
+<style>
+:root{--bg:#0d0f18;--s1:#161927;--s2:#1e2235;--s3:#252a42;--bdr:#2d3352;--acc:#5b7cfa;--g:#22c55e;--r:#ef4444;--y:#f59e0b;--or:#f97316;--pu:#a855f7;--t1c:#22c55e;--t2c:#84cc16;--t3c:#eab308;--t4c:#f97316;--t5c:#fb923c;--tcc:#ef4444;--txt:#e2e8f0;--mu:#8892a4;--rad:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:'Segoe UI',Arial,sans-serif;font-size:13px;min-height:100vh}
+.hdr{background:linear-gradient(135deg,#161927,#1e2235);border-bottom:1px solid var(--bdr);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hdr h1{font-size:18px;font-weight:700;color:#fff}.hdr p{color:var(--mu);font-size:11px;margin-top:2px}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dbadge{background:var(--s2);border:1px solid var(--bdr);border-radius:7px;padding:5px 12px;font-size:11px;color:var(--mu)}.dbadge span{color:var(--acc);font-weight:700}
+.btn-pdf{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;border:none;border-radius:7px;padding:7px 16px;font-size:12px;font-weight:700;cursor:pointer}
+.tabs{display:flex;border-bottom:1px solid var(--bdr);padding:0 24px;background:var(--s1);overflow-x:auto}
+.tab{padding:11px 20px;cursor:pointer;color:var(--mu);font-weight:600;font-size:12px;border-bottom:2px solid transparent;transition:all .2s;white-space:nowrap}
+.tab:hover{color:var(--txt)}.tab.active{color:var(--acc);border-bottom-color:var(--acc)}
+.pg{padding:20px 24px}
+.tier{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.tier.T1{background:#16a34a22;color:var(--t1c);border:1px solid #16a34a55}
+.tier.T2{background:#65a30d22;color:var(--t2c);border:1px solid #65a30d55}
+.tier.T3{background:#ca8a0422;color:var(--t3c);border:1px solid #ca8a0455}
+.tier.T4{background:#ea580c22;color:var(--t4c);border:1px solid #ea580c55}
+.tier.T5{background:#f9731622;color:var(--t5c);border:1px solid #f9731655}
+.tier.TC{background:#dc262622;color:var(--tcc);border:1px solid #dc262655}
+.up{color:var(--g)}.down{color:var(--r)}.neut{color:var(--mu)}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+.kcard{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--rad);padding:14px 16px}
+.kcard .lbl{font-size:10px;font-weight:700;text-transform:uppercase;color:var(--mu);letter-spacing:.5px;margin-bottom:6px}
+.kcard .val{font-size:20px;font-weight:700;color:#fff;margin-bottom:4px}.kcard .sub{font-size:11px;color:var(--mu)}
+.tw{overflow-x:auto;border-radius:var(--rad);border:1px solid var(--bdr);margin-bottom:20px}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--s2)}
+thead th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bdr);white-space:nowrap}
+thead th.abs-col{background:#5b7cfa18;color:var(--acc);border-left:2px solid #5b7cfa44}
+thead th.evo-col{background:#22c55e14;color:#6ee7b7;border-left:2px solid #22c55e33}
+tbody tr{border-bottom:1px solid #1a1e30;transition:background .15s}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:#ffffff07}
+tbody td{padding:9px 12px;white-space:nowrap}
+tbody td.abs-col{background:#5b7cfa08;border-left:2px solid #5b7cfa22;font-weight:700}
+tbody td.evo-col{background:#22c55e08;border-left:2px solid #22c55e22}
+.nc{font-weight:700;color:#fff;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.b{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:12px;font-size:10px;font-weight:700}
+.bg{background:#16a34a22;color:var(--g);border:1px solid #16a34a44}
+.br{background:#dc262622;color:var(--r);border:1px solid #dc262244}
+.by{background:#d9770622;color:var(--y);border:1px solid #d9770644}
+.bn{background:#ffffff11;color:var(--mu);border:1px solid #ffffff22}
+.babs{display:inline-block;padding:1px 7px;border-radius:8px;font-size:11px;font-weight:700;background:#5b7cfa18;color:#a0b4ff;border:1px solid #5b7cfa33}
+.btngrp{display:flex;gap:6px;flex-wrap:wrap}
+.btn{padding:6px 14px;border-radius:7px;border:1px solid var(--bdr);background:var(--s2);color:var(--mu);cursor:pointer;font-size:11px;font-weight:600;transition:all .2s}
+.btn:hover{background:var(--s3);color:var(--txt)}.btn.act{background:var(--acc);border-color:var(--acc);color:#fff}
+.vh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.vt{font-size:15px;font-weight:700;color:#fff}
+.isel label{color:var(--mu);font-size:11px;font-weight:700;margin-bottom:5px;display:block}
+select{background:var(--s2);border:1px solid var(--bdr);color:var(--txt);padding:8px 14px;border-radius:8px;font-size:13px;outline:none;cursor:pointer;width:340px;max-width:100%}
+select:focus{border-color:var(--acc)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin:16px 0}
+.icard{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--rad);padding:16px}
+.icard .kn{font-size:10px;font-weight:800;text-transform:uppercase;color:var(--mu);letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.icard .vals{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px}
+.icard .d1v{font-size:11px;color:var(--mu)}.icard .d0v{font-size:22px;font-weight:700;color:#fff}
+.icard .evol{font-size:11px;font-weight:700;padding:6px 0;border-top:1px solid var(--bdr);display:flex;align-items:center;gap:6px}
+.icard .drows{}
+.icard .dr{display:flex;justify-content:space-between;padding:3px 0;font-size:11px;color:var(--mu);border-bottom:1px solid #1a1e30}
+.icard .dr:last-child{border-bottom:none}.icard .dr span:last-child{color:var(--txt);font-weight:600}
+.icard .dr.abs-row{background:#5b7cfa0a;border-radius:4px;padding:3px 4px}
+.icard .dr.abs-row span:first-child{color:#8ba8ff}.icard .dr.abs-row span:last-child{color:#a0b4ff;font-weight:800}
+.icard .dr.evo-row{background:#22c55e0a;border-radius:4px;padding:3px 4px}
+.icard .dr.evo-row span:first-child{color:#6ee7b7}.icard .dr.evo-row span:last-child{color:#a7f3d0;font-weight:800}
+.alert-b{background:#7f1d1d22;border:1px solid #ef444455;border-radius:var(--rad);padding:10px 16px;margin-bottom:16px;display:flex;align-items:center;gap:10px;font-size:11px;color:#fca5a5;flex-wrap:wrap}
+.insight{background:var(--s1);border-left:3px solid var(--acc);border-radius:0 var(--rad) var(--rad) 0;padding:10px 14px;margin-bottom:16px;font-size:12px;color:var(--txt);line-height:1.6}
+.insight strong{color:var(--acc)}
+.upanel{background:var(--s1);border:1px solid var(--bdr);border-radius:var(--rad);padding:20px;margin-bottom:16px}
+.upanel h3{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.upanel p{font-size:11px;color:var(--mu);margin-bottom:16px}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-bottom:16px}
+.uitem{background:var(--s2);border:1px dashed var(--bdr);border-radius:9px;padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.uitem:hover{border-color:var(--acc)}
+.uitem label{font-size:10px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:center;gap:5px}
+.tag-d0{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;background:#5b7cfa22;color:var(--acc);border:1px solid #5b7cfa55}
+.tag-d1{font-size:9px;padding:1px 5px;border-radius:4px;font-weight:700;background:#ffffff11;color:var(--mu);border:1px solid #ffffff22}
+.uitem input[type=file]{font-size:10px;color:var(--mu);background:transparent;border:none;cursor:pointer;width:100%}
+.uitem input[type=file]::file-selector-button{background:var(--bdr);border:none;color:var(--txt);padding:2px 8px;border-radius:4px;cursor:pointer;font-size:10px;margin-right:6px}
+.uitem .ust{font-size:9px;height:12px}.ust.ok{color:var(--g)}.ust.er{color:var(--r)}
+.btn-apply{background:var(--acc);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-size:13px;font-weight:700;cursor:pointer}
+.btn-apply:hover{opacity:.88}
+.uprog{display:none;font-size:12px;margin-top:8px}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:#000b;z-index:999;display:none;align-items:center;justify-content:center}
+.modal.open{display:flex}
+.mbox{background:var(--s1);border:1px solid var(--bdr);border-radius:16px;padding:26px 30px;max-width:400px;width:90%}
+.mbox h3{font-size:15px;font-weight:700;color:#fff;margin-bottom:4px}
+.mbox p{font-size:11px;color:var(--mu);margin-bottom:18px}
+.mopt{background:var(--s2);border:1px solid var(--bdr);border-radius:9px;padding:11px 14px;color:var(--txt);font-size:12px;font-weight:600;cursor:pointer;text-align:left;transition:all .2s;display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px}
+.mopt:hover{background:var(--bdr);border-color:var(--acc)}.mopt .mi{font-size:18px}
+.mcancel{background:transparent;border:1px solid var(--bdr);border-radius:7px;padding:7px 16px;color:var(--mu);font-size:11px;cursor:pointer;width:100%;margin-top:4px}
+.stitle{font-size:13px;font-weight:700;color:#fff;margin:18px 0 10px;display:flex;align-items:center;gap:8px}
+.sdot{width:7px;height:7px;border-radius:50%}
+.ftr{padding:14px 24px;color:var(--mu);font-size:10px;border-top:1px solid var(--bdr);text-align:center}
+@media(max-width:600px){.hdr{flex-direction:column}.pg{padding:12px}.tabs{padding:0 12px}.vh{flex-direction:column;align-items:flex-start}}
+.date-edit{cursor:text;transition:background 0.2s}
+.date-edit:hover{background:rgba(91,124,250,0.15);border-radius:4px}
+@keyframes pulse-date{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <div>
+    <h1>📊 Dashboard KPI — Evolução Diária <small style="font-size:11px;color:#5b7cfa;font-weight:400">v7.0</small></h1>
+    <p>Monitoramento com tiers · Evolução % e absoluta · PDF por KPI · Tiers Jun/2026 · v7.0</p>
+  </div>
+  <div class="hdr-right">
+    <div class="dbadge date-edit" title="Clique para editar a data D-1">
+      D-1: <input id="bd1" type="text" value="15/06" maxlength="5" 
+        style="width:38px;background:transparent;border:none;border-bottom:1px dashed #5b7cfa;color:#a0b4ff;font-size:inherit;font-weight:700;text-align:center;cursor:pointer;outline:none;padding:0"
+        oninput="syncDates()" onchange="syncDates()">
+    </div>
+    <div class="dbadge date-edit" title="Clique para editar a data D0">
+      D0: <input id="bd0" type="text" value="16/06" maxlength="5"
+        style="width:38px;background:transparent;border:none;border-bottom:1px dashed #5b7cfa;color:#fff;font-size:inherit;font-weight:700;text-align:center;cursor:pointer;outline:none;padding:0"
+        oninput="syncDates()" onchange="syncDates()">
+    </div>
+    <button class="btn-pdf" onclick="openPdf()">📄 Exportar PDF</button>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dir',this)">📋 Diretoria</div>
+  <div class="tab" onclick="showTab('ind',this)">👤 Individual</div>
+  <div class="tab" onclick="showTab('alert',this)">🚨 Alertas</div>
+  <div class="tab" onclick="showTab('upload',this)">📂 Atualizar Bases</div>
+</div>
+
+<div id="tab-dir" class="pg">
+  <div class="vh">
+    <span class="vt">Painel Diretoria — Todos os Consultores</span>
+    <div class="btngrp">
+      <button class="btn act" onclick="setDV('resumo',this)">Resumo</button>
+      <button class="btn" onclick="setDV('tpv',this)">TPV</button>
+      <button class="btn" onclick="setDV('churn',this)">Net Churn</button>
+      <button class="btn" onclick="setDV('prod',this)">Produtividade</button>
+      <button class="btn" onclick="setDV('aware',this)">Awareness</button>
+      <button class="btn" onclick="setDV('agenda',this)">Agenda</button>
+      <button class="btn" onclick="setDV('acion',this)">Acionáveis</button>
+    </div>
+  </div>
+  <div id="dv-resumo">
+    <div class="kgrid" id="dc-cards"></div>
+    <div class="tw"><table id="dir-main-tbl"></table></div>
+  </div>
+  <div id="dv-tpv"   style="display:none"><div class="tw"><table id="dir-tpv-tbl"></table></div></div>
+  <div id="dv-churn" style="display:none"><div class="tw"><table id="dir-churn-tbl"></table></div></div>
+  <div id="dv-prod"  style="display:none"><div class="tw"><table id="dir-prod-tbl"></table></div></div>
+  <div id="dv-aware" style="display:none"><div class="tw"><table id="dir-aware-tbl"></table></div></div>
+  <div id="dv-agenda"style="display:none"><div class="tw"><table id="dir-agenda-tbl"></table></div></div>
+  <div id="dv-acion" style="display:none"><div class="tw"><table id="dir-acion-tbl"></table></div></div>
+</div>
+
+<div id="tab-ind" class="pg" style="display:none">
+  <div class="isel" style="margin-bottom:4px">
+    <label>Selecione o Consultor</label>
+    <select id="exec-sel" onchange="renderInd()"></select>
+  </div>
+  <div id="ind-content"></div>
+</div>
+
+<div id="tab-alert" class="pg" style="display:none">
+  <div class="stitle"><span class="sdot" style="background:var(--r)"></span>Consultores com Alertas</div>
+  <div class="tw"><table id="alt-tbl"></table></div>
+  <div class="stitle"><span class="sdot" style="background:var(--g)"></span>Melhores Evoluções do Dia</div>
+  <div class="tw"><table id="top-tbl"></table></div>
+</div>
+
+<div id="tab-upload" class="pg" style="display:none">
+  <div class="upanel">
+    <h3>📂 Atualizar Bases de Dados</h3>
+    <p>Carregue os 12 arquivos Excel (6 D-1 + 6 D0). Dashboard recalcula automaticamente.</p>
+    <div class="ugrid">
+      <div class="uitem"><label>📊 Acionáveis <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-ac1" onchange="mf(this,'s-ac1')"><span class="ust" id="s-ac1"></span></div>
+      <div class="uitem"><label>📊 Acionáveis <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-ac0" onchange="mf(this,'s-ac0')"><span class="ust" id="s-ac0"></span></div>
+      <div class="uitem"><label>📅 Agenda <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-ag1" onchange="mf(this,'s-ag1')"><span class="ust" id="s-ag1"></span></div>
+      <div class="uitem"><label>📅 Agenda <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-ag0" onchange="mf(this,'s-ag0')"><span class="ust" id="s-ag0"></span></div>
+      <div class="uitem"><label>📣 Awareness <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-aw1" onchange="mf(this,'s-aw1')"><span class="ust" id="s-aw1"></span></div>
+      <div class="uitem"><label>📣 Awareness <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-aw0" onchange="mf(this,'s-aw0')"><span class="ust" id="s-aw0"></span></div>
+      <div class="uitem"><label>📉 Net Churn <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-ch1" onchange="mf(this,'s-ch1')"><span class="ust" id="s-ch1"></span></div>
+      <div class="uitem"><label>📉 Net Churn <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-ch0" onchange="mf(this,'s-ch0')"><span class="ust" id="s-ch0"></span></div>
+      <div class="uitem"><label>🏃 Produtividade <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-pr1" onchange="mf(this,'s-pr1')"><span class="ust" id="s-pr1"></span></div>
+      <div class="uitem"><label>🏃 Produtividade <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-pr0" onchange="mf(this,'s-pr0')"><span class="ust" id="s-pr0"></span></div>
+      <div class="uitem"><label>💰 TPV <span class="tag-d1">D-1</span></label><input type="file" accept=".xlsx" id="u-tv1" onchange="mf(this,'s-tv1')"><span class="ust" id="s-tv1"></span></div>
+      <div class="uitem"><label>💰 TPV <span class="tag-d0">D0</span></label><input type="file" accept=".xlsx" id="u-tv0" onchange="mf(this,'s-tv0')"><span class="ust" id="s-tv0"></span></div>
+    </div>
+    <button class="btn-apply" onclick="applyData()">✅ Aplicar e Atualizar Dashboard</button>
+    <div class="uprog" id="uprog"></div>
+  </div>
+  <div class="upanel" style="background:#111420">
+    <h3 style="font-size:12px;color:var(--mu)">📐 Tiers de Referência</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin-top:12px;font-size:11px">
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Prod Média/Dia:</strong> T1≥6,0 · T2≥4,7 · T3≥4,1 · T4≥3,6 · T5≥2,8 · Crítico&lt;2,8</div>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Awareness:</strong> T1≥45% · T2≥40,5% · T3≥38,25% · T4≥36% · T5≥33,75% · Crítico&lt;33,75%</div>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Aderência Agenda:</strong> T1≥55% · T2≥49,5% · T3≥44% · T4≥38,5% · T5≥33% · Crítico&lt;33%</div>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Net Churn:</strong> T1≥-2,69% · T2≥-3,04% · T3≥-3,5% · T4≥-3,76% · T5≥-4,02% · Crítico&lt;-4,02% <em>(mais próximo de 0 = melhor)</em></div>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Acionáveis %:</strong> T1≥18% · T2≥16,5% · T3≥15% · T4≥10,5% · T5≥6,3% · Crítico&lt;6,3%</div>
+      <div style="background:var(--s2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr)"><strong>Var. TPV vs mês ant.:</strong> T1≥98,26% · T2≥96,83% · T3≥95,4% · T4≥93,49% · T5≥89,68% · Crítico&lt;89,68%</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="pdf-modal">
+  <div class="mbox">
+    <h3>📄 Exportar Relatório PDF</h3>
+    <p>Escolha o tipo de relatório:</p>
+    <button class="mopt" onclick="doPDF('dir')"><span class="mi">📋</span><div><strong>Relatório Diretoria</strong><br><small style="color:var(--mu)">Todos os consultores · Destaques de evolução · Verde = melhora</small></div></button>
+    <button class="mopt" onclick="doPDF('ind')"><span class="mi">👤</span><div><strong>Relatório Individual</strong><br><small style="color:var(--mu)">Consultor selecionado · % + absoluto · Todos os KPIs</small></div></button>
+    <button class="mopt" onclick="doPDF('all')"><span class="mi">📦</span><div><strong>Relatório Completo</strong><br><small style="color:var(--mu)">Diretoria + Individual juntos</small></div></button>
+    <button class="mcancel" onclick="closePdf()">Cancelar</button>
+  </div>
+</div>
+
+<div class="ftr">Dashboard KPI v3 · 🟢 Verde = evolução positiva · 🔵 Azul = números absolutos · Net Churn: mais próximo de 0% = melhor · jun/2026</div>
+
+<script>
+// ===== DADOS =====
+const DATA_ORIG={"dia09":{"acionaveis":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"263","Total Acionáveis Revertido":"10","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"352","Total Acionáveis Revertido":"8","Total Acionáveis %Tarefa-Revertido":"2%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"492","Total Acionáveis Revertido":"23","Total Acionáveis %Tarefa-Revertido":"5%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"212","Total Acionáveis Revertido":"6","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"266","Total Acionáveis Revertido":"11","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"193","Total Acionáveis Revertido":"7","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE acionáveis comerciais":"1,2","Total Acionáveis Tarefas":"161","Total Acionáveis Revertido":"18","Total Acionáveis %Tarefa-Revertido":"11%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"214","Total Acionáveis Revertido":"15","Total Acionáveis %Tarefa-Revertido":"7%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"399","Total Acionáveis Revertido":"16","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"219","Total Acionáveis Revertido":"15","Total Acionáveis %Tarefa-Revertido":"7%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"362","Total Acionáveis Revertido":"11","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"176","Total Acionáveis Revertido":"6","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"328","Total Acionáveis Revertido":"25","Total Acionáveis %Tarefa-Revertido":"8%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"184","Total Acionáveis Revertido":"10","Total Acionáveis %Tarefa-Revertido":"5%"}],"agenda":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE aderência à agenda":"1,0","Sellers agendados":"31","Sellers aderentes à agenda":"31","Sellers visitados":"149","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE aderência à agenda":"1,0","Sellers agendados":"46","Sellers aderentes à agenda":"45","Sellers visitados":"162","%Aderência à agenda":"98%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE aderência à agenda":"1,0","Sellers agendados":"34","Sellers aderentes à agenda":"34","Sellers visitados":"237","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE aderência à agenda":"1,0","Sellers agendados":"35","Sellers aderentes à agenda":"33","Sellers visitados":"103","%Aderência à agenda":"94%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE aderência à agenda":"1,0","Sellers agendados":"46","Sellers aderentes à agenda":"44","Sellers visitados":"167","%Aderência à agenda":"96%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE aderência à agenda":"1,0","Sellers agendados":"25","Sellers aderentes à agenda":"23","Sellers visitados":"115","%Aderência à agenda":"92%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE aderência à agenda":"1,0","Sellers agendados":"39","Sellers aderentes à agenda":"37","Sellers visitados":"100","%Aderência à agenda":"95%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE aderência à agenda":"1,0","Sellers agendados":"41","Sellers aderentes à agenda":"37","Sellers visitados":"141","%Aderência à agenda":"90%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE aderência à agenda":"1,0","Sellers agendados":"34","Sellers aderentes à agenda":"28","Sellers visitados":"146","%Aderência à agenda":"82%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE aderência à agenda":"1,0","Sellers agendados":"26","Sellers aderentes à agenda":"26","Sellers visitados":"115","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE aderência à agenda":"1,0","Sellers agendados":"38","Sellers aderentes à agenda":"29","Sellers visitados":"95","%Aderência à agenda":"76%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE aderência à agenda":"0,2","Sellers agendados":"35","Sellers aderentes à agenda":"13","Sellers visitados":"45","%Aderência à agenda":"37%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE aderência à agenda":"1,0","Sellers agendados":"43","Sellers aderentes à agenda":"42","Sellers visitados":"148","%Aderência à agenda":"98%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE aderência à agenda":"1,0","Sellers agendados":"27","Sellers aderentes à agenda":"27","Sellers visitados":"135","%Aderência à agenda":"100%"}],"awareness":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE pesquisa":"1,5","Sellers visitados":"149","Sellers que responderam pesquisa":"72","%Awareness":"45,86%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE pesquisa":"1,5","Sellers visitados":"162","Sellers que responderam pesquisa":"125","%Awareness":"46,30%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE pesquisa":"0,3","Sellers visitados":"237","Sellers que responderam pesquisa":"116","%Awareness":"35,05%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE pesquisa":"1,2","Sellers visitados":"103","Sellers que responderam pesquisa":"67","%Awareness":"44,37%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE pesquisa":"0,0","Sellers visitados":"167","Sellers que responderam pesquisa":"54","%Awareness":"28,13%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE pesquisa":"0,9","Sellers visitados":"115","Sellers que responderam pesquisa":"57","%Awareness":"40,43%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE pesquisa":"1,5","Sellers visitados":"100","Sellers que responderam pesquisa":"47","%Awareness":"47,96%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE pesquisa":"0,6","Sellers visitados":"141","Sellers que responderam pesquisa":"68","%Awareness":"37,99%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE pesquisa":"0,0","Sellers visitados":"146","Sellers que responderam pesquisa":"95","%Awareness":"30,84%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE pesquisa":"0,9","Sellers visitados":"115","Sellers que responderam pesquisa":"60","%Awareness":"38,46%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE pesquisa":"0,0","Sellers visitados":"95","Sellers que responderam pesquisa":"76","%Awareness":"29,23%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE pesquisa":"0,0","Sellers visitados":"45","Sellers que responderam pesquisa":"49","%Awareness":"31,82%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE pesquisa":"0,0","Sellers visitados":"148","Sellers que responderam pesquisa":"47","%Awareness":"20,17%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE pesquisa":"0,0","Sellers visitados":"135","Sellers que responderam pesquisa":"48","%Awareness":"31,37%"}],"net_churn":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE net churn":"0,0","Sellers ativos mês atual":"157","Sellers ativos mês passado":"173","Sellers em churn":"17","Sellers Reativados":"1","%Net churn":"-9,2%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE net churn":"0,0","Sellers ativos mês atual":"270","Sellers ativos mês passado":"297","Sellers em churn":"27","Sellers Reativados":"0","%Net churn":"-9,1%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE net churn":"0,0","Sellers ativos mês atual":"331","Sellers ativos mês passado":"369","Sellers em churn":"38","Sellers Reativados":"0","%Net churn":"-10,3%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE net churn":"0,0","Sellers ativos mês atual":"151","Sellers ativos mês passado":"168","Sellers em churn":"18","Sellers Reativados":"1","%Net churn":"-10,1%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE net churn":"0,0","Sellers ativos mês atual":"192","Sellers ativos mês passado":"215","Sellers em churn":"26","Sellers Reativados":"3","%Net churn":"-10,7%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE net churn":"0,0","Sellers ativos mês atual":"141","Sellers ativos mês passado":"157","Sellers em churn":"17","Sellers Reativados":"1","%Net churn":"-10,2%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE net churn":"0,0","Sellers ativos mês atual":"98","Sellers ativos mês passado":"110","Sellers em churn":"12","Sellers Reativados":"0","%Net churn":"-10,9%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE net churn":"0,0","Sellers ativos mês atual":"179","Sellers ativos mês passado":"187","Sellers em churn":"8","Sellers Reativados":"0","%Net churn":"-4,3%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE net churn":"0,0","Sellers ativos mês atual":"308","Sellers ativos mês passado":"346","Sellers em churn":"40","Sellers Reativados":"2","%Net churn":"-11,0%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE net churn":"0,0","Sellers ativos mês atual":"156","Sellers ativos mês passado":"169","Sellers em churn":"13","Sellers Reativados":"0","%Net churn":"-7,7%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE net churn":"0,0","Sellers ativos mês atual":"260","Sellers ativos mês passado":"281","Sellers em churn":"22","Sellers Reativados":"1","%Net churn":"-7,5%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE net churn":"0,0","Sellers ativos mês atual":"154","Sellers ativos mês passado":"171","Sellers em churn":"17","Sellers Reativados":"0","%Net churn":"-9,9%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE net churn":"0,0","Sellers ativos mês atual":"233","Sellers ativos mês passado":"263","Sellers em churn":"35","Sellers Reativados":"5","%Net churn":"-11,4%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE net churn":"0,0","Sellers ativos mês atual":"153","Sellers ativos mês passado":"165","Sellers em churn":"13","Sellers Reativados":"1","%Net churn":"-7,3%"}],"produtividade":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE prod":"0,5","Visitas":"203","Visitas efetivas":"203","Sellers visitados":"149","Visitas por dia útil":"41","Visitas efetivas por dia útil":"40,6","Prod média por dia útil":"29,8"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE prod":"0,5","Visitas":"236","Visitas efetivas":"236","Sellers visitados":"162","Visitas por dia útil":"47","Visitas efetivas por dia útil":"47,2","Prod média por dia útil":"32,4"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE prod":"0,5","Visitas":"308","Visitas efetivas":"308","Sellers visitados":"237","Visitas por dia útil":"62","Visitas efetivas por dia útil":"61,6","Prod média por dia útil":"47,4"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE prod":"0,5","Visitas":"150","Visitas efetivas":"150","Sellers visitados":"103","Visitas por dia útil":"30","Visitas efetivas por dia útil":"30,0","Prod média por dia útil":"20,6"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE prod":"0,5","Visitas":"266","Visitas efetivas":"266","Sellers visitados":"167","Visitas por dia útil":"53","Visitas efetivas por dia útil":"53,2","Prod média por dia útil":"33,4"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE prod":"0,5","Visitas":"151","Visitas efetivas":"151","Sellers visitados":"115","Visitas por dia útil":"30","Visitas efetivas por dia útil":"30,2","Prod média por dia útil":"23,0"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE prod":"0,5","Visitas":"186","Visitas efetivas":"186","Sellers visitados":"100","Visitas por dia útil":"37","Visitas efetivas por dia útil":"37,2","Prod média por dia útil":"20,0"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE prod":"0,5","Visitas":"237","Visitas efetivas":"237","Sellers visitados":"141","Visitas por dia útil":"47","Visitas efetivas por dia útil":"47,4","Prod média por dia útil":"28,2"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE prod":"0,5","Visitas":"201","Visitas efetivas":"201","Sellers visitados":"146","Visitas por dia útil":"40","Visitas efetivas por dia útil":"40,2","Prod média por dia útil":"29,2"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE prod":"0,5","Visitas":"147","Visitas efetivas":"147","Sellers visitados":"115","Visitas por dia útil":"29","Visitas efetivas por dia útil":"29,4","Prod média por dia útil":"23,0"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE prod":"0,5","Visitas":"114","Visitas efetivas":"114","Sellers visitados":"95","Visitas por dia útil":"23","Visitas efetivas por dia útil":"22,8","Prod média por dia útil":"19,0"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE prod":"0,5","Visitas":"53","Visitas efetivas":"53","Sellers visitados":"45","Visitas por dia útil":"11","Visitas efetivas por dia útil":"10,6","Prod média por dia útil":"9,0"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE prod":"0,5","Visitas":"250","Visitas efetivas":"212","Sellers visitados":"148","Visitas por dia útil":"50","Visitas efetivas por dia útil":"42,4","Prod média por dia útil":"29,6"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE prod":"0,5","Visitas":"206","Visitas efetivas":"206","Sellers visitados":"135","Visitas por dia útil":"41","Visitas efetivas por dia útil":"41,2","Prod média por dia útil":"27,0"}],"tpv":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.108.792","TPV Total mês passado":"R$ 4.661.789","TPV médio mês atual":"R$ 7.062","TPV médio mês passado":"R$ 28.426","Variação de TPV versus mês passado":"24%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.777.644","TPV Total mês passado":"R$ 10.163.606","TPV médio mês atual":"R$ 10.288","TPV médio mês passado":"R$ 35.537","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE tpv":"0,0","TPV Total mês atual":"R$ 3.232.154","TPV Total mês passado":"R$ 12.766.936","TPV médio mês atual":"R$ 9.765","TPV médio mês passado":"R$ 36.477","Variação de TPV versus mês passado":"25%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.201.473","TPV Total mês passado":"R$ 4.420.034","TPV médio mês atual":"R$ 7.957","TPV médio mês passado":"R$ 28.702","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.364.001","TPV Total mês passado":"R$ 5.545.560","TPV médio mês atual":"R$ 7.104","TPV médio mês passado":"R$ 28.008","Variação de TPV versus mês passado":"25%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.038.794","TPV Total mês passado":"R$ 4.337.124","TPV médio mês atual":"R$ 7.367","TPV médio mês passado":"R$ 29.706","Variação de TPV versus mês passado":"24%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.068.645","TPV Total mês passado":"R$ 3.936.504","TPV médio mês atual":"R$ 10.905","TPV médio mês passado":"R$ 38.975","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.805.570","TPV Total mês passado":"R$ 7.003.258","TPV médio mês atual":"R$ 10.087","TPV médio mês passado":"R$ 38.061","Variação de TPV versus mês passado":"26%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.599.894","TPV Total mês passado":"R$ 11.525.921","TPV médio mês atual":"R$ 8.441","TPV médio mês passado":"R$ 35.247","Variação de TPV versus mês passado":"23%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE tpv":"0,0","TPV Total mês atual":"R$ 654.021","TPV Total mês passado":"R$ 2.420.455","TPV médio mês atual":"R$ 4.192","TPV médio mês passado":"R$ 14.669","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.669.806","TPV Total mês passado":"R$ 10.961.747","TPV médio mês atual":"R$ 10.268","TPV médio mês passado":"R$ 39.861","Variação de TPV versus mês passado":"24%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.424.215","TPV Total mês passado":"R$ 5.774.487","TPV médio mês atual":"R$ 9.248","TPV médio mês passado":"R$ 35.210","Variação de TPV versus mês passado":"25%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.067.154","TPV Total mês passado":"R$ 8.002.382","TPV médio mês atual":"R$ 8.872","TPV médio mês passado":"R$ 33.483","Variação de TPV versus mês passado":"26%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.281.366","TPV Total mês passado":"R$ 5.119.051","TPV médio mês atual":"R$ 8.375","TPV médio mês passado":"R$ 32.195","Variação de TPV versus mês passado":"25%"}]},"dia10":{"acionaveis":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"263","Total Acionáveis Revertido":"12","Total Acionáveis %Tarefa-Revertido":"5%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"352","Total Acionáveis Revertido":"12","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"492","Total Acionáveis Revertido":"23","Total Acionáveis %Tarefa-Revertido":"5%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"212","Total Acionáveis Revertido":"7","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"266","Total Acionáveis Revertido":"11","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"193","Total Acionáveis Revertido":"7","Total Acionáveis %Tarefa-Revertido":"4%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE acionáveis comerciais":"1,2","Total Acionáveis Tarefas":"161","Total Acionáveis Revertido":"21","Total Acionáveis %Tarefa-Revertido":"13%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"214","Total Acionáveis Revertido":"17","Total Acionáveis %Tarefa-Revertido":"8%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"399","Total Acionáveis Revertido":"19","Total Acionáveis %Tarefa-Revertido":"5%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"219","Total Acionáveis Revertido":"18","Total Acionáveis %Tarefa-Revertido":"8%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"362","Total Acionáveis Revertido":"12","Total Acionáveis %Tarefa-Revertido":"3%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE acionáveis comerciais":"0,0","Total Acionáveis Tarefas":"176","Total Acionáveis Revertido":"8","Total Acionáveis %Tarefa-Revertido":"5%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"328","Total Acionáveis Revertido":"30","Total Acionáveis %Tarefa-Revertido":"9%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE acionáveis comerciais":"0,6","Total Acionáveis Tarefas":"184","Total Acionáveis Revertido":"13","Total Acionáveis %Tarefa-Revertido":"7%"}],"agenda":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE aderência à agenda":"1,0","Sellers agendados":"35","Sellers aderentes à agenda":"35","Sellers visitados":"167","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE aderência à agenda":"1,0","Sellers agendados":"55","Sellers aderentes à agenda":"54","Sellers visitados":"165","%Aderência à agenda":"98%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE aderência à agenda":"1,0","Sellers agendados":"36","Sellers aderentes à agenda":"36","Sellers visitados":"246","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE aderência à agenda":"1,0","Sellers agendados":"38","Sellers aderentes à agenda":"36","Sellers visitados":"108","%Aderência à agenda":"95%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE aderência à agenda":"1,0","Sellers agendados":"47","Sellers aderentes à agenda":"45","Sellers visitados":"189","%Aderência à agenda":"96%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE aderência à agenda":"1,0","Sellers agendados":"32","Sellers aderentes à agenda":"28","Sellers visitados":"115","%Aderência à agenda":"88%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE aderência à agenda":"1,0","Sellers agendados":"45","Sellers aderentes à agenda":"43","Sellers visitados":"100","%Aderência à agenda":"96%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE aderência à agenda":"1,0","Sellers agendados":"45","Sellers aderentes à agenda":"43","Sellers visitados":"159","%Aderência à agenda":"96%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE aderência à agenda":"1,0","Sellers agendados":"39","Sellers aderentes à agenda":"34","Sellers visitados":"155","%Aderência à agenda":"87%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE aderência à agenda":"1,0","Sellers agendados":"30","Sellers aderentes à agenda":"30","Sellers visitados":"138","%Aderência à agenda":"100%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE aderência à agenda":"1,0","Sellers agendados":"45","Sellers aderentes à agenda":"36","Sellers visitados":"96","%Aderência à agenda":"80%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE aderência à agenda":"1,0","Sellers agendados":"39","Sellers aderentes à agenda":"32","Sellers visitados":"84","%Aderência à agenda":"82%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE aderência à agenda":"1,0","Sellers agendados":"54","Sellers aderentes à agenda":"50","Sellers visitados":"158","%Aderência à agenda":"93%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE aderência à agenda":"1,0","Sellers agendados":"33","Sellers aderentes à agenda":"33","Sellers visitados":"151","%Aderência à agenda":"100%"}],"awareness":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE pesquisa":"1,5","Sellers visitados":"167","Sellers que responderam pesquisa":"73","%Awareness":"45,63%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE pesquisa":"1,5","Sellers visitados":"165","Sellers que responderam pesquisa":"127","%Awareness":"46,18%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE pesquisa":"0,3","Sellers visitados":"246","Sellers que responderam pesquisa":"117","%Awareness":"35,24%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE pesquisa":"1,5","Sellers visitados":"108","Sellers que responderam pesquisa":"69","%Awareness":"45,39%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE pesquisa":"0,0","Sellers visitados":"189","Sellers que responderam pesquisa":"59","%Awareness":"30,57%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE pesquisa":"0,9","Sellers visitados":"115","Sellers que responderam pesquisa":"57","%Awareness":"40,14%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE pesquisa":"1,5","Sellers visitados":"100","Sellers que responderam pesquisa":"48","%Awareness":"48,00%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE pesquisa":"0,9","Sellers visitados":"159","Sellers que responderam pesquisa":"69","%Awareness":"38,55%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE pesquisa":"0,0","Sellers visitados":"155","Sellers que responderam pesquisa":"100","%Awareness":"31,75%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE pesquisa":"0,9","Sellers visitados":"138","Sellers que responderam pesquisa":"62","%Awareness":"39,74%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE pesquisa":"0,0","Sellers visitados":"96","Sellers que responderam pesquisa":"79","%Awareness":"30,27%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE pesquisa":"0,0","Sellers visitados":"84","Sellers que responderam pesquisa":"49","%Awareness":"31,82%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE pesquisa":"0,0","Sellers visitados":"158","Sellers que responderam pesquisa":"48","%Awareness":"20,51%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE pesquisa":"0,0","Sellers visitados":"151","Sellers que responderam pesquisa":"48","%Awareness":"31,17%"}],"net_churn":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE net churn":"0,0","Sellers ativos mês atual":"160","Sellers ativos mês passado":"173","Sellers em churn":"14","Sellers Reativados":"1","%Net churn":"-7,5%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE net churn":"0,0","Sellers ativos mês atual":"275","Sellers ativos mês passado":"297","Sellers em churn":"22","Sellers Reativados":"0","%Net churn":"-7,4%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE net churn":"0,0","Sellers ativos mês atual":"332","Sellers ativos mês passado":"369","Sellers em churn":"37","Sellers Reativados":"0","%Net churn":"-10,0%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE net churn":"0,0","Sellers ativos mês atual":"152","Sellers ativos mês passado":"168","Sellers em churn":"17","Sellers Reativados":"1","%Net churn":"-9,5%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE net churn":"0,0","Sellers ativos mês atual":"193","Sellers ativos mês passado":"215","Sellers em churn":"26","Sellers Reativados":"4","%Net churn":"-10,2%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE net churn":"0,0","Sellers ativos mês atual":"142","Sellers ativos mês passado":"157","Sellers em churn":"17","Sellers Reativados":"2","%Net churn":"-9,6%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE net churn":"0,0","Sellers ativos mês atual":"100","Sellers ativos mês passado":"110","Sellers em churn":"10","Sellers Reativados":"0","%Net churn":"-9,1%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE net churn":"0,0","Sellers ativos mês atual":"179","Sellers ativos mês passado":"187","Sellers em churn":"8","Sellers Reativados":"0","%Net churn":"-4,3%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE net churn":"0,0","Sellers ativos mês atual":"315","Sellers ativos mês passado":"346","Sellers em churn":"33","Sellers Reativados":"2","%Net churn":"-9,0%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE net churn":"0,0","Sellers ativos mês atual":"156","Sellers ativos mês passado":"169","Sellers em churn":"13","Sellers Reativados":"0","%Net churn":"-7,7%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE net churn":"0,0","Sellers ativos mês atual":"261","Sellers ativos mês passado":"281","Sellers em churn":"21","Sellers Reativados":"1","%Net churn":"-7,1%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE net churn":"0,0","Sellers ativos mês atual":"154","Sellers ativos mês passado":"171","Sellers em churn":"17","Sellers Reativados":"0","%Net churn":"-9,9%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE net churn":"0,0","Sellers ativos mês atual":"234","Sellers ativos mês passado":"263","Sellers em churn":"34","Sellers Reativados":"5","%Net churn":"-11,0%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE net churn":"0,0","Sellers ativos mês atual":"154","Sellers ativos mês passado":"165","Sellers em churn":"12","Sellers Reativados":"1","%Net churn":"-6,7%"}],"produtividade":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE prod":"0,5","Visitas":"241","Visitas efetivas":"241","Sellers visitados":"167","Visitas por dia útil":"40","Visitas efetivas por dia útil":"40,2","Prod média por dia útil":"27,8"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE prod":"0,5","Visitas":"241","Visitas efetivas":"241","Sellers visitados":"165","Visitas por dia útil":"40","Visitas efetivas por dia útil":"40,2","Prod média por dia útil":"27,5"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE prod":"0,5","Visitas":"319","Visitas efetivas":"319","Sellers visitados":"246","Visitas por dia útil":"53","Visitas efetivas por dia útil":"53,2","Prod média por dia útil":"41,0"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE prod":"0,5","Visitas":"162","Visitas efetivas":"162","Sellers visitados":"108","Visitas por dia útil":"27","Visitas efetivas por dia útil":"27,0","Prod média por dia útil":"18,0"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE prod":"0,5","Visitas":"315","Visitas efetivas":"315","Sellers visitados":"189","Visitas por dia útil":"53","Visitas efetivas por dia útil":"52,5","Prod média por dia útil":"31,5"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE prod":"0,5","Visitas":"151","Visitas efetivas":"151","Sellers visitados":"115","Visitas por dia útil":"25","Visitas efetivas por dia útil":"25,2","Prod média por dia útil":"19,2"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE prod":"0,5","Visitas":"186","Visitas efetivas":"186","Sellers visitados":"100","Visitas por dia útil":"31","Visitas efetivas por dia útil":"31,0","Prod média por dia útil":"16,7"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE prod":"0,5","Visitas":"281","Visitas efetivas":"281","Sellers visitados":"159","Visitas por dia útil":"47","Visitas efetivas por dia útil":"46,8","Prod média por dia útil":"26,5"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE prod":"0,5","Visitas":"219","Visitas efetivas":"219","Sellers visitados":"155","Visitas por dia útil":"37","Visitas efetivas por dia útil":"36,5","Prod média por dia útil":"25,8"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE prod":"0,5","Visitas":"182","Visitas efetivas":"182","Sellers visitados":"138","Visitas por dia útil":"30","Visitas efetivas por dia útil":"30,3","Prod média por dia útil":"23,0"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE prod":"0,5","Visitas":"125","Visitas efetivas":"125","Sellers visitados":"96","Visitas por dia útil":"21","Visitas efetivas por dia útil":"20,8","Prod média por dia útil":"16,0"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE prod":"0,5","Visitas":"138","Visitas efetivas":"138","Sellers visitados":"84","Visitas por dia útil":"23","Visitas efetivas por dia útil":"23,0","Prod média por dia útil":"14,0"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE prod":"0,5","Visitas":"262","Visitas efetivas":"224","Sellers visitados":"158","Visitas por dia útil":"44","Visitas efetivas por dia útil":"37,3","Prod média por dia útil":"26,3"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE prod":"0,5","Visitas":"252","Visitas efetivas":"252","Sellers visitados":"151","Visitas por dia útil":"42","Visitas efetivas por dia útil":"42,0","Prod média por dia útil":"25,2"}],"tpv":[{"Mês":"202606","Executivo":"DARLENE JAQUES BRAGA","ID Carteira":"838117464","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.277.120","TPV Total mês passado":"R$ 4.661.789","TPV médio mês atual":"R$ 7.982","TPV médio mês passado":"R$ 28.426","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"MURILO PEREIRA DE JESUS","ID Carteira":"679788904","SCORE tpv":"0,0","TPV Total mês atual":"R$ 3.140.533","TPV Total mês passado":"R$ 10.163.606","TPV médio mês atual":"R$ 11.420","TPV médio mês passado":"R$ 35.413","Variação de TPV versus mês passado":"31%"},{"Mês":"202606","Executivo":"ARTHUR MEDANHA ROCHA","ID Carteira":"525324047","SCORE tpv":"0,0","TPV Total mês atual":"R$ 3.671.743","TPV Total mês passado":"R$ 12.766.936","TPV médio mês atual":"R$ 11.059","TPV médio mês passado":"R$ 36.167","Variação de TPV versus mês passado":"29%"},{"Mês":"202606","Executivo":"RODRIGO DA SILVA LOBO","ID Carteira":"43652021","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.333.819","TPV Total mês passado":"R$ 4.420.034","TPV médio mês atual":"R$ 8.775","TPV médio mês passado":"R$ 27.975","Variação de TPV versus mês passado":"30%"},{"Mês":"202606","Executivo":"REGINA DE SOUSA MELO SILVA","ID Carteira":"3355754188","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.586.250","TPV Total mês passado":"R$ 5.545.560","TPV médio mês atual":"R$ 8.219","TPV médio mês passado":"R$ 27.867","Variação de TPV versus mês passado":"29%"},{"Mês":"202606","Executivo":"MARIA JULIANA LEITE","ID Carteira":"3170445156","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.177.701","TPV Total mês passado":"R$ 4.337.124","TPV médio mês atual":"R$ 8.294","TPV médio mês passado":"R$ 29.305","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"ELIZABETH PEREIRA NUNES","ID Carteira":"287617831","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.224.019","TPV Total mês passado":"R$ 3.936.504","TPV médio mês atual":"R$ 12.240","TPV médio mês passado":"R$ 38.593","Variação de TPV versus mês passado":"31%"},{"Mês":"202606","Executivo":"CYRLANETE PAULA E SILVA VASCONCELOS","ID Carteira":"2694941426","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.982.755","TPV Total mês passado":"R$ 7.003.258","TPV médio mês atual":"R$ 11.077","TPV médio mês passado":"R$ 38.061","Variação de TPV versus mês passado":"28%"},{"Mês":"202606","Executivo":"THIAGO TAVARES VASCONCELOS","ID Carteira":"2647971683","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.989.356","TPV Total mês passado":"R$ 11.525.921","TPV médio mês atual":"R$ 9.490","TPV médio mês passado":"R$ 34.822","Variação de TPV versus mês passado":"26%"},{"Mês":"202606","Executivo":"IGOR BISPO DOS SANTOS","ID Carteira":"239347237","SCORE tpv":"0,0","TPV Total mês atual":"R$ 721.028","TPV Total mês passado":"R$ 2.420.455","TPV médio mês atual":"R$ 4.622","TPV médio mês passado":"R$ 14.669","Variação de TPV versus mês passado":"30%"},{"Mês":"202606","Executivo":"LUCAS DE OLIVEIRA","ID Carteira":"230221182","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.969.822","TPV Total mês passado":"R$ 10.961.747","TPV médio mês atual":"R$ 11.379","TPV médio mês passado":"R$ 39.716","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"MURILO RODRIGUES FERNANDES","ID Carteira":"221133994","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.564.077","TPV Total mês passado":"R$ 5.774.487","TPV médio mês atual":"R$ 10.156","TPV médio mês passado":"R$ 34.997","Variação de TPV versus mês passado":"27%"},{"Mês":"202606","Executivo":"CAROLINA ZANONI","ID Carteira":"173283658","SCORE tpv":"0,0","TPV Total mês atual":"R$ 2.417.374","TPV Total mês passado":"R$ 8.002.382","TPV médio mês atual":"R$ 10.331","TPV médio mês passado":"R$ 33.068","Variação de TPV versus mês passado":"30%"},{"Mês":"202606","Executivo":"DIEGO DE ARAÚJO RIBEIRO","ID Carteira":"14689366","SCORE tpv":"0,0","TPV Total mês atual":"R$ 1.428.344","TPV Total mês passado":"R$ 5.119.051","TPV médio mês atual":"R$ 9.275","TPV médio mês passado":"R$ 31.795","Variação de TPV versus mês passado":"28%"}]}};
+let DATA=JSON.parse(JSON.stringify(DATA_ORIG));
+let D1='dia09',D0='dia10';
+let allExecs=[];
+
+const TIERS={
+  prod: {t1:6.0, t2:4.7, t3:4.1, t4:3.6, t5:2.8, inv:false, peso:0.5, bloco:'Atuação',  label:'Prod. Média/Dia Útil', unit:'vis/dia', crit:'<2,8'},
+  aware:{t1:45,  t2:40.5,t3:38.25,t4:36, t5:33.75,inv:false, peso:1.5, bloco:'Atuação',  label:'% Awareness',          unit:'%',      crit:'<33,75%'},
+  agenda:{t1:55, t2:49.5,t3:44,   t4:38.5,t5:33,  inv:false, peso:1.0, bloco:'Atuação',  label:'% Aderência à Agenda', unit:'%',      crit:'<33%'},
+  churn:{t1:-2.69,t2:-3.04,t3:-3.5,t4:-3.76,t5:-4.02,inv:true,peso:3.0,bloco:'Performance',label:'% Net Churn',       unit:'%',      crit:'<−4,02%'},
+  acion:{t1:18,  t2:16.5,t3:15,   t4:10.5,t5:6.3, inv:false, peso:3.0, bloco:'Performance',label:'Acionáveis % Rev.', unit:'%',      crit:'<6,3%'},
+  tpv:  {t1:98.26,t2:96.83,t3:95.4,t4:93.49,t5:89.68,inv:false,peso:1.0,bloco:'Performance',label:'Variação TPV vs mês ant.',unit:'%',crit:'<89,68%'},
+};
+
+function getTier(v,cfg){
+  if(v===null||isNaN(v))return 'TC';
+  if(v>=cfg.t1)return 'T1';if(v>=cfg.t2)return 'T2';if(v>=cfg.t3)return 'T3';if(v>=cfg.t4)return 'T4';if(v>=cfg.t5)return 'T5';return 'TC';
+}
+function tBadge(v,cfg){const t=getTier(v,cfg);const L={T1:'🥇 T1',T2:'🥈 T2',T3:'🥉 T3',T4:'T4',T5:'T5',TC:'⚠️ CRÍT'};return `<span class="tier ${t}">${L[t]}</span>`;}
+function tRaw(t){const L={T1:'🥇 T1',T2:'🥈 T2',T3:'🥉 T3',T4:'T4',T5:'T5',TC:'⚠️ CRÍT'};return `<span class="tier ${t}">${L[t]||t}</span>`;}
+
+function pct(s){if(!s)return 0;return parseFloat(String(s).replace('%','').replace(',','.').trim())||0;}
+function parseProd(s){if(!s)return 0;return parseFloat(String(s).replace(',','.'))||0;}
+function parseTPV(s){if(!s)return 0;return parseFloat(String(s).replace(/[^0-9,.]/g,'').replace(',','.'))||0;}
+function nI(v){return Number(v)||0;}
+
+function byE(arr,e){return (arr||[]).find(r=>r['Executivo']===e)||null;}
+function getD(exec){
+  const d1=DATA[D1],d0=DATA[D0];
+  return{ac1:byE(d1.acionaveis,exec),ac0:byE(d0.acionaveis,exec),ag1:byE(d1.agenda,exec),ag0:byE(d0.agenda,exec),
+    aw1:byE(d1.awareness,exec),aw0:byE(d0.awareness,exec),ch1:byE(d1.net_churn,exec),ch0:byE(d0.net_churn,exec),
+    pr1:byE(d1.produtividade,exec),pr0:byE(d0.produtividade,exec),tv1:byE(d1.tpv,exec),tv0:byE(d0.tpv,exec)};
+}
+
+// evolução positiva: para churn, delta positivo (menos negativo) = melhor
+function isPositive(delta, inv){return inv ? delta>0 : delta>0;}
+
+function metrics(exec){
+  const d=getD(exec);
+  const pr1=parseProd(d.pr1?.['Prod média por dia útil']),pr0=parseProd(d.pr0?.['Prod média por dia útil']);
+  const aw1=pct(d.aw1?.['%Awareness']),aw0=pct(d.aw0?.['%Awareness']);
+  const ag1=pct(d.ag1?.['%Aderência à agenda']),ag0=pct(d.ag0?.['%Aderência à agenda']);
+  const ch1=pct(d.ch1?.['%Net churn']),ch0=pct(d.ch0?.['%Net churn']);
+  const ac1=pct(d.ac1?.['Total Acionáveis %Tarefa-Revertido']),ac0=pct(d.ac0?.['Total Acionáveis %Tarefa-Revertido']);
+  const tv1=pct(d.tv1?.['Variação de TPV versus mês passado']),tv0=pct(d.tv0?.['Variação de TPV versus mês passado']);
+  const t1=parseTPV(d.tv1?.['TPV Total mês atual']),t0=parseTPV(d.tv0?.['TPV Total mês atual']);
+  const v1=nI(d.pr1?.['Visitas']),v0=nI(d.pr0?.['Visitas']);
+  const r1=nI(d.ac1?.['Total Acionáveis Revertido']),r0=nI(d.ac0?.['Total Acionáveis Revertido']);
+  const resp1=nI(d.aw1?.['Sellers que responderam pesquisa']),resp0=nI(d.aw0?.['Sellers que responderam pesquisa']);
+  const svis1=nI(d.pr1?.['Sellers visitados']),svis0=nI(d.pr0?.['Sellers visitados']);
+  const atv1=nI(d.ch1?.['Sellers ativos mês atual']),atv0=nI(d.ch0?.['Sellers ativos mês atual']);
+  const chN1=nI(d.ch1?.['Sellers em churn']),chN0=nI(d.ch0?.['Sellers em churn']);
+  const ag_ade1=nI(d.ag1?.['Sellers aderentes à agenda']),ag_ade0=nI(d.ag0?.['Sellers aderentes à agenda']);
+  const ag_age1=nI(d.ag1?.['Sellers agendados']),ag_age0=nI(d.ag0?.['Sellers agendados']);
+  return{pr1,pr0,aw1,aw0,ag1,ag0,ch1,ch0,ac1,ac0,tv1,tv0,t1,t0,v1,v0,r1,r0,resp1,resp0,
+    svis1,svis0,atv1,atv0,chN1,chN0,ag_ade1,ag_ade0,ag_age1,ag_age0,d};
+}
+
+function alertScore(exec){
+  const m=metrics(exec);const a=[];
+  if(getTier(m.pr0,TIERS.prod)==='TC')a.push('Prod CRÍTICA');
+  if(getTier(m.aw0,TIERS.aware)==='TC')a.push('Aware. CRÍTICO');
+  if(getTier(m.ag0,TIERS.agenda)==='TC')a.push('Agenda CRÍTICA');
+  if(getTier(m.ch0,TIERS.churn)==='TC')a.push('Churn CRÍTICO');
+  if(getTier(m.ac0,TIERS.acion)==='TC')a.push('Acion. CRÍTICO');
+  if(getTier(m.tv0,TIERS.tpv)==='TC')a.push('TPV CRÍTICO');
+  if(m.pr0<m.pr1-0.01)a.push('Prod ↓');
+  if(m.aw0<m.aw1-0.1)a.push('Aware ↓');
+  if(m.ag0<m.ag1-0.1)a.push('Agenda ↓');
+  if(m.ch0<m.ch1-0.01)a.push('Churn piorou');
+  if(m.ac0<m.ac1-0.1)a.push('Acion ↓');
+  if(m.tv0<m.tv1-0.1)a.push('TPV ↓');
+  return a;
+}
+
+// Score de evolução global (quantos KPIs melhoraram)
+function evolutionScore(exec){
+  const m=metrics(exec);
+  let s=0;
+  if(m.pr0>m.pr1)s++;
+  if(m.aw0>m.aw1)s++;
+  if(m.ag0>m.ag1)s++;
+  if(m.ch0>m.ch1)s++;  // churn: mais próximo de 0 = melhor = positivo
+  if(m.ac0>m.ac1)s++;
+  if(m.tv0>m.tv1)s++;
+  return s;
+}
+
+// Badge de evolução com % e absoluto
+function evoBadge(delta, inv, absVal, absLabel){
+  const pos = inv ? delta>0 : delta>0;
+  const zero = Math.abs(delta)<0.001;
+  if(zero) return `<span class="b bn">—</span>`;
+  const cls=pos?'bg':'br';
+  const ar=delta>0?'▲':'▼';
+  const sign=delta>=0?'+':'';
+  let html=`<span class="b ${cls}">${ar} ${sign}${delta.toFixed(1)}%`;
+  if(absVal!==null&&absVal!==undefined){
+    const absSign=absVal>=0?'+':'';
+    html+=` <span style="opacity:.75;font-size:9px">(${absSign}${absVal}${absLabel||''})</span>`;
+  }
+  html+=`</span>`;
+  return html;
+}
+
+// Churn: evolução absoluta = diferença em sellers em churn (negativo = mais churn = pior)
+function churnEvoAbsLabel(chN1, chN0){
+  const d=chN0-chN1; // negativo = mais churn = pior
+  // positivo means fewer churners = good
+  const sign=d<=0?'+':''; // fewer churners is positive display
+  const absEvo = -d; // se -d>0 significa menos churners = bom
+  return {val:absEvo, label:' sellers churn'};
+}
+
+// ===== DATE HELPERS (global) =====
+function getD1(){return document.getElementById('bd1').value||'D-1';}
+function getD0(){return document.getElementById('bd0').value||'D0';}
+
+// ===== DIRETORIA RESUMO =====
+function renderDirSummary(){
+  let tv1t=0,tv0t=0,vis1=0,vis0=0,rev1=0,rev0=0,resp1t=0,resp0t=0;
+  let awS1=0,awS0=0,n=allExecs.length;
+  allExecs.forEach(e=>{const m=metrics(e);tv1t+=m.t1;tv0t+=m.t0;vis1+=m.v1;vis0+=m.v0;rev1+=m.r1;rev0+=m.r0;resp1t+=m.resp1;resp0t+=m.resp0;awS1+=m.aw1;awS0+=m.aw0;});
+  const avgAw1=awS1/n,avgAw0=awS0/n;
+  const critCount=allExecs.filter(e=>alertScore(e).some(a=>a.includes('CRÍT'))).length;
+  const bestExec=allExecs.reduce((best,e)=>evolutionScore(e)>evolutionScore(best)?e:best,allExecs[0]);
+
+  document.getElementById('dc-cards').innerHTML=`
+    <div class="kcard"><div class="lbl">💰 TPV Total D0</div><div class="val">R$${(tv0t/1e6).toFixed(2)}M</div><div class="sub">▲ R$${((tv0t-tv1t)/1e3).toFixed(0)}K vs D-1<br>D-1: R$${(tv1t/1e6).toFixed(2)}M</div></div>
+    <div class="kcard"><div class="lbl">🏃 Visitas D0</div><div class="val">${vis0.toLocaleString('pt-BR')}</div><div class="sub">${vis0>=vis1?'▲':'▼'} ${vis0-vis1>=0?'+':''}${vis0-vis1} vs D-1<br>D-1: ${vis1.toLocaleString('pt-BR')}</div></div>
+    <div class="kcard"><div class="lbl">🔄 Revertidos D0</div><div class="val">${rev0}</div><div class="sub">${rev0>=rev1?'▲':'▼'} ${rev0-rev1>=0?'+':''}${rev0-rev1} vs D-1<br>D-1: ${rev1}</div></div>
+    <div class="kcard" style="border-color:#5b7cfa55"><div class="lbl" style="color:#8ba8ff">👥 Responderam Pesquisa D0</div><div class="val" style="color:#a0b4ff">${resp0t}</div><div class="sub">${resp0t>=resp1t?'▲':'▼'} ${resp0t-resp1t>=0?'+':''}${resp0t-resp1t} vs D-1<br>D-1: ${resp1t}</div></div>
+    <div class="kcard"><div class="lbl">📣 Awareness Médio D0</div><div class="val">${avgAw0.toFixed(1)}%</div><div class="sub">${avgAw0>=avgAw1?'▲':'▼'} ${(avgAw0-avgAw1)>=0?'+':''}${(avgAw0-avgAw1).toFixed(1)}pp vs D-1</div></div>
+    <div class="kcard" style="border-color:${critCount>0?'#ef444488':'var(--bdr)'}"><div class="lbl">🚨 Críticos</div><div class="val" style="color:${critCount>0?'var(--r)':'var(--g)'}">${critCount}</div><div class="sub">de ${n} consultores</div></div>
+    <div class="kcard" style="border-color:#22c55e88"><div class="lbl" style="color:#6ee7b7">🏆 Melhor Evolução</div><div class="val" style="font-size:13px;color:#a7f3d0">${bestExec.split(' ').slice(0,2).join(' ')}</div><div class="sub">${evolutionScore(bestExec)} de 6 KPIs melhoraram</div></div>`;
+
+  // Tabela resumo com evolução % + absoluto
+  let h=`<thead><tr>
+    <th>Consultor</th>
+    <th>Prod ${getD1()}</th><th>Prod ${getD0()}</th><th class="evo-col">Δ Prod</th><th>Tier</th>
+    <th>%Aware D-1</th><th>%Aware D0</th><th class="abs-col">Resp.D-1</th><th class="abs-col">Resp.D0</th><th class="evo-col">Δ Aware</th><th>Tier</th>
+    <th>Churn ${getD1()}</th><th>Churn ${getD0()}</th><th class="evo-col">Δ Churn</th><th>Tier</th>
+    <th>Agenda D0</th>
+    <th>%Acion D-1</th><th>%Acion D0</th><th class="abs-col">Rev.D-1</th><th class="abs-col">Rev.D0</th><th class="evo-col">Δ Acion</th><th>Tier</th>
+    <th>Var TPV D0</th>
+  </tr></thead><tbody>`;
+  allExecs.forEach(exec=>{
+    const m=metrics(exec);
+    const alerts=alertScore(exec);
+    const hasCrit=alerts.some(a=>a.includes('CRÍT'));
+    const short=exec.split(' ').slice(0,2).join(' ');
+    const prD=m.pr0-m.pr1; const awD=m.aw0-m.aw1; const chD=m.ch0-m.ch1; const acD=m.ac0-m.ac1;
+    const evoScore=evolutionScore(exec);
+    // cor da linha: destaque se todos ou quase todos os KPIs melhoraram
+    const rowStyle = hasCrit?'background:#ef444411':evoScore>=6?'background:#22c55e18':evoScore>=4?'background:#fef9c308':'';
+    const ncStyle=hasCrit?'color:#ef4444;font-weight:800':evoScore>=6?'color:#22c55e;font-weight:800':evoScore>=4?'color:#84cc16;font-weight:700':'';
+    h+=`<tr style="${rowStyle}">
+      <td class="nc" style="${ncStyle}" title="${exec}">${short}${hasCrit?' 🚨':''}${evoScore>=5?' 🌟':''}</td>
+      <td>${m.pr1}</td><td style="${m.pr0>m.pr1?'color:#22c55e;font-weight:800':m.pr0<m.pr1?'color:#ef4444;font-weight:700':''}"><strong>${m.pr0}</strong></td>
+      <td class="evo-col">${evoBadge(prD,false,m.v0-m.v1,' vis')}</td>
+      <td>${tBadge(m.pr0,TIERS.prod)}</td>
+      <td>${m.aw1.toFixed(1)}%</td><td style="${m.aw0>m.aw1?'color:#22c55e;font-weight:800':m.aw0<m.aw1?'color:#ef4444;font-weight:700':''}"><strong>${m.aw0.toFixed(1)}%</strong></td>
+      <td class="abs-col"><span class="babs">${m.resp1}</span></td>
+      <td class="abs-col"><span class="babs" style="${m.resp0>m.resp1?'background:#22c55e22;color:#22c55e;border-color:#22c55e44':m.resp0<m.resp1?'background:#ef444422;color:#ef4444':''}">${m.resp0}</span></td>
+      <td class="evo-col">${evoBadge(awD,false,m.resp0-m.resp1,' resp')}</td>
+      <td>${tBadge(m.aw0,TIERS.aware)}</td>
+      <td>${m.ch1.toFixed(1)}%</td><td style="${m.ch0>m.ch1?'color:#22c55e;font-weight:800':m.ch0<m.ch1?'color:#ef4444;font-weight:700':''}"><strong>${m.ch0.toFixed(1)}%</strong> <span style="font-size:9px;color:#8892a4">(↑=↗)</span></td>
+      <td class="evo-col">${evoBadge(chD,true,-(m.chN0-m.chN1),' ch')}</td>
+      <td>${tBadge(m.ch0,TIERS.churn)}</td>
+      <td style="${m.ag0>m.ag1?'color:#22c55e;font-weight:800':m.ag0<m.ag1?'color:#ef4444':''}"><strong>${m.ag0.toFixed(0)}%</strong></td>
+      <td>${m.ac1.toFixed(0)}%</td><td style="${m.ac0>m.ac1?'color:#22c55e;font-weight:800':m.ac0<m.ac1?'color:#ef4444;font-weight:700':''}"><strong>${m.ac0.toFixed(0)}%</strong></td>
+      <td class="abs-col"><span class="babs">${m.r1}</span></td>
+      <td class="abs-col"><span class="babs" style="${m.r0>m.r1?'background:#22c55e22;color:#22c55e;border-color:#22c55e44':m.r0<m.r1?'background:#ef444422;color:#ef4444':''}">${m.r0}</span></td>
+      <td class="evo-col">${evoBadge(acD,false,m.r0-m.r1,' rev')}</td>
+      <td>${tBadge(m.ac0,TIERS.acion)}</td>
+      <td>${tBadge(m.tv0,TIERS.tpv)} <small style="${m.tv0>m.tv1?'color:#22c55e;font-weight:700':m.tv0<m.tv1?'color:#ef4444':''}">${m.tv0.toFixed(0)}%</small></td>
+    </tr>`;
+  });
+  document.getElementById('dir-main-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirTPV(){
+  let h=`<thead><tr><th>Consultor</th><th>TPV D-1</th><th>TPV D0</th><th class="evo-col">Δ Absoluto</th><th>Var% ${getD1()}</th><th>Var% ${getD0()}</th><th class="evo-col">Δ Var%</th><th>Tier D0</th><th>TPV Médio D0</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).tv0-metrics(a).tv0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const tD=m.t0-m.t1; const vD=m.tv0-m.tv1;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.d.tv1?.['TPV Total mês atual']||'-'}</td>
+      <td><strong>${m.d.tv0?.['TPV Total mês atual']||'-'}</strong></td>
+      <td class="evo-col">${evoBadge(tD/1000,false,null,null)}</td>
+      <td>${m.tv1.toFixed(0)}%</td><td>${m.tv0.toFixed(0)}%</td>
+      <td class="evo-col">${evoBadge(vD,false,null,null)}</td>
+      <td>${tBadge(m.tv0,TIERS.tpv)}</td>
+      <td>${m.d.tv0?.['TPV médio mês atual']||'-'}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-tpv-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirChurn(){
+  let h=`<thead><tr><th>Consultor</th><th>Churn ${getD1()}</th><th>Churn ${getD0()}</th><th class="evo-col">Δ % (↑=melhor)</th><th class="evo-col">Δ Sellers churn</th><th>Tier D0</th><th>Em Churn D0</th><th>Reativados D0</th><th>Ativos D0</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).ch0-metrics(a).ch0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const pctD=m.ch0-m.ch1; const absD=m.chN0-m.chN1;
+    // absD negativo = mais churn = pior; absD positivo = menos churn = melhor display como negativo = ruim
+    const absChurnBetter= -absD; // positive = fewer churners = good
+    const absStr=absChurnBetter>=0?`<span class="b bg">▲ -${Math.abs(absD)} sellers</span>`:`<span class="b br">▼ +${Math.abs(absD)} sellers</span>`;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.ch1.toFixed(1)}%</td><td><strong>${m.ch0.toFixed(1)}%</strong></td>
+      <td class="evo-col">${evoBadge(pctD,true,null,null)}</td>
+      <td class="evo-col">${absStr}</td>
+      <td>${tBadge(m.ch0,TIERS.churn)}</td>
+      <td style="color:var(--r)">${m.chN0}</td>
+      <td style="color:var(--g)">${nI(m.d.ch0?.['Sellers Reativados'])}</td>
+      <td>${m.atv0}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-churn-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirProd(){
+  let h=`<thead><tr><th>Consultor</th><th>Prod ${getD1()}</th><th>Prod ${getD0()}</th><th class="evo-col">Δ Prod/Dia</th><th class="evo-col">Δ Visitas</th><th>Tier D0</th><th>Visitas D0</th><th>Sellers Visit. D0</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).pr0-metrics(a).pr0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const prD=m.pr0-m.pr1; const visD=m.v0-m.v1;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.pr1}</td><td><strong>${m.pr0}</strong></td>
+      <td class="evo-col">${evoBadge(prD,false,null,null)}</td>
+      <td class="evo-col">${evoBadge(visD,false,null,null)}</td>
+      <td>${tBadge(m.pr0,TIERS.prod)}</td>
+      <td>${m.v0}</td><td>${m.svis0}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-prod-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirAware(){
+  let h=`<thead><tr><th>Consultor</th><th>%Aware D-1</th><th>%Aware D0</th><th class="evo-col">Δ %</th><th class="abs-col">Resp. D-1</th><th class="abs-col">Resp. D0</th><th class="evo-col">Δ Sellers</th><th>Tier D0</th><th>Score</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).aw0-metrics(a).aw0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const awD=m.aw0-m.aw1; const respD=m.resp0-m.resp1;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.aw1.toFixed(1)}%</td><td><strong>${m.aw0.toFixed(1)}%</strong></td>
+      <td class="evo-col">${evoBadge(awD,false,m.resp0-m.resp1,' resp')}</td>
+      <td class="abs-col"><span class="babs">${m.resp1}</span></td>
+      <td class="abs-col"><span class="babs">${m.resp0}</span></td>
+      <td class="evo-col">${evoBadge(respD,false,null,null)}</td>
+      <td>${tBadge(m.aw0,TIERS.aware)}</td>
+      <td>${m.d.aw0?.['SCORE pesquisa']||'-'}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-aware-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirAgenda(){
+  let h=`<thead><tr><th>Consultor</th><th>Agenda ${getD1()}</th><th>Agenda ${getD0()}</th><th class="evo-col">Δ %</th><th class="evo-col">Δ Aderentes</th><th>Tier D0</th><th>Agendados D0</th><th>Aderentes D0</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).ag0-metrics(a).ag0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const agD=m.ag0-m.ag1; const adeD=m.ag_ade0-m.ag_ade1;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.ag1.toFixed(0)}%</td><td><strong>${m.ag0.toFixed(0)}%</strong></td>
+      <td class="evo-col">${evoBadge(agD,false,adeD,' sellers')}</td>
+      <td class="evo-col">${evoBadge(adeD,false,null,null)}</td>
+      <td>${tBadge(m.ag0,TIERS.agenda)}</td>
+      <td>${m.ag_age0}</td><td>${m.ag_ade0}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-agenda-tbl').innerHTML=h+'</tbody>';
+}
+
+function renderDirAcion(){
+  let h=`<thead><tr><th>Consultor</th><th>%Rev D-1</th><th>%Rev D0</th><th class="evo-col">Δ %</th><th class="abs-col">Revert. D-1</th><th class="abs-col">Revert. D0</th><th class="evo-col">Δ Absoluto</th><th>Tier D0</th><th>Tarefas D0</th></tr></thead><tbody>`;
+  [...allExecs].sort((a,b)=>metrics(b).ac0-metrics(a).ac0).forEach(exec=>{
+    const m=metrics(exec);const short=exec.split(' ').slice(0,2).join(' ');
+    const acD=m.ac0-m.ac1; const revD=m.r0-m.r1;
+    h+=`<tr><td class="nc" title="${exec}">${short}</td>
+      <td>${m.ac1.toFixed(0)}%</td><td><strong>${m.ac0.toFixed(0)}%</strong></td>
+      <td class="evo-col">${evoBadge(acD,false,m.r0-m.r1,' rev')}</td>
+      <td class="abs-col"><span class="babs">${m.r1}</span></td>
+      <td class="abs-col"><span class="babs">${m.r0}</span></td>
+      <td class="evo-col">${evoBadge(revD,false,null,null)}</td>
+      <td>${tBadge(m.ac0,TIERS.acion)}</td>
+      <td>${nI(m.d.ac0?.['Total Acionáveis Tarefas'])}</td>
+    </tr>`;
+  });
+  document.getElementById('dir-acion-tbl').innerHTML=h+'</tbody>';
+}
+
+// ===== INDIVIDUAL =====
+function populateSel(){
+  const sel=document.getElementById('exec-sel');sel.innerHTML='';
+  allExecs.forEach(e=>{const o=document.createElement('option');o.value=e;o.textContent=e;sel.appendChild(o);});
+}
+
+function renderInd(){
+  const exec=document.getElementById('exec-sel').value;
+  const m=metrics(exec);const alerts=alertScore(exec);
+  let html='';
+  if(alerts.length>0) html+=`<div class="alert-b">🚨 <strong>Alertas:</strong> ${alerts.join(' · ')}</div>`;
+  const ins=[];
+  if(m.ch0>m.ch1) ins.push(`Net Churn <strong>melhorou ${(m.ch0-m.ch1).toFixed(1)}pp</strong> (${-(m.chN0-m.chN1)>=0?'-':'+'} ${Math.abs(m.chN0-m.chN1)} sellers em churn)`);
+  else if(m.ch0<m.ch1) ins.push(`Net Churn <strong>piorou ${(m.ch1-m.ch0).toFixed(1)}pp</strong> (+${Math.abs(m.chN0-m.chN1)} sellers em churn)`);
+  if(m.pr0>m.pr1) ins.push(`Prod <strong>subiu ${(m.pr0-m.pr1).toFixed(1)}/dia</strong> (+${m.v0-m.v1} visitas)`);
+  if(m.aw0>m.aw1) ins.push(`Awareness <strong>+${(m.aw0-m.aw1).toFixed(1)}pp</strong> (+${m.resp0-m.resp1} sellers responderam)`);
+  if(m.r0>m.r1) ins.push(`Revertidos <strong>+${m.r0-m.r1}</strong> (${m.r1}→${m.r0})`);
+  if(ins.length>0) html+=`<div class="insight">💡 <strong>Análise:</strong> ${ins.join(' · ')}</div>`;
+
+  html+=`<div class="igrid">`;
+
+  // PROD
+  const prT0=getTier(m.pr0,TIERS.prod),prT1=getTier(m.pr1,TIERS.prod);
+  const prD=m.pr0-m.pr1; const visD=m.v0-m.v1;
+  html+=`<div class="icard">
+    <div class="kn">🏃 Prod Média/Dia ${tRaw(prT0)}</div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.pr1}</div><div class="d0v">${m.pr0}</div></div></div>
+    <div class="evol ${prD>=0?'up':'down'}">${prD>=0?'▲':'▼'} ${prD>=0?'+':''}${prD.toFixed(1)}/dia vs D-1</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ % evolução</span><span>${prD>=0?'+':''}${prD.toFixed(1)} vis/dia</span></div>
+      <div class="dr evo-row"><span>Δ Visitas absolutas</span><span>${visD>=0?'+':''}${visD} visitas</span></div>
+      <div class="dr"><span>Visitas D0</span><span>${m.v0}</span></div>
+      <div class="dr"><span>Sellers visitados D0</span><span>${m.svis0}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(prT1)}</span></div>
+    </div></div>`;
+
+  // AWARENESS
+  const awT0=getTier(m.aw0,TIERS.aware),awT1=getTier(m.aw1,TIERS.aware);
+  const awD=m.aw0-m.aw1; const respD=m.resp0-m.resp1;
+  html+=`<div class="icard">
+    <div class="kn">📣 Awareness ${tRaw(awT0)}</div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.aw1.toFixed(1)}%</div><div class="d0v">${m.aw0.toFixed(1)}%</div></div></div>
+    <div class="evol ${awD>=0?'up':'down'}">${awD>=0?'▲':'▼'} ${awD>=0?'+':''}${awD.toFixed(1)}pp · ${respD>=0?'+':''}${respD} sellers vs D-1</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ % evolução</span><span>${awD>=0?'+':''}${awD.toFixed(1)}pp</span></div>
+      <div class="dr evo-row"><span>Δ Sellers absoluto</span><span>${respD>=0?'+':''}${respD} sellers</span></div>
+      <div class="dr abs-row"><span>👥 Responderam D-1</span><span>${m.resp1}</span></div>
+      <div class="dr abs-row"><span>👥 Responderam D0</span><span>${m.resp0}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(awT1)}</span></div>
+    </div></div>`;
+
+  // NET CHURN
+  const chT0=getTier(m.ch0,TIERS.churn),chT1=getTier(m.ch1,TIERS.churn);
+  const chD=m.ch0-m.ch1; const chAbsD=m.chN0-m.chN1;
+  const chBetter=chD>0; // mais próximo de 0 = melhor
+  html+=`<div class="icard" style="border-color:${chT0==='TC'?'#ef444488':'var(--bdr)'}">
+    <div class="kn">📉 Net Churn ${tRaw(chT0)} <span style="font-size:9px;color:var(--g)">↑ melhor</span></div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.ch1.toFixed(1)}%</div><div class="d0v">${m.ch0.toFixed(1)}%</div></div></div>
+    <div class="evol ${chBetter?'up':'down'}">${chBetter?'▲':'▼'} ${chD>=0?'+':''}${chD.toFixed(1)}pp · ${-chAbsD>=0?'-':'+'} ${Math.abs(chAbsD)} sellers em churn vs D-1 ${chBetter?'✓ melhorou':'✗ piorou'}</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ % Net Churn</span><span style="color:${chBetter?'var(--g)':'var(--r)'}">${chD>=0?'+':''}${chD.toFixed(1)}pp</span></div>
+      <div class="dr evo-row"><span>Δ Sellers em churn</span><span style="color:${-chAbsD>=0?'var(--g)':'var(--r)'}">${-chAbsD>=0?'-':'+'}${Math.abs(chAbsD)} sellers</span></div>
+      <div class="dr"><span>Em Churn D-1</span><span style="color:var(--r)">${m.chN1}</span></div>
+      <div class="dr"><span>Em Churn D0</span><span style="color:var(--r)">${m.chN0}</span></div>
+      <div class="dr"><span>Reativados D0</span><span style="color:var(--g)">${nI(m.d.ch0?.['Sellers Reativados'])}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(chT1)}</span></div>
+    </div></div>`;
+
+  // ACIONÁVEIS
+  const acT0=getTier(m.ac0,TIERS.acion),acT1=getTier(m.ac1,TIERS.acion);
+  const acD=m.ac0-m.ac1; const revD=m.r0-m.r1;
+  html+=`<div class="icard">
+    <div class="kn">🔄 Acionáveis ${tRaw(acT0)}</div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.ac1.toFixed(0)}% rev.</div><div class="d0v">${m.ac0.toFixed(0)}%</div></div></div>
+    <div class="evol ${acD>=0?'up':'down'}">${acD>=0?'▲':'▼'} ${acD>=0?'+':''}${acD.toFixed(1)}pp · ${revD>=0?'+':''}${revD} revertidos vs D-1</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ % evolução</span><span>${acD>=0?'+':''}${acD.toFixed(1)}pp</span></div>
+      <div class="dr evo-row"><span>Δ Revertidos absoluto</span><span>${revD>=0?'+':''}${revD} acion.</span></div>
+      <div class="dr abs-row"><span>🔄 Revertidos D-1</span><span>${m.r1}</span></div>
+      <div class="dr abs-row"><span>🔄 Revertidos D0</span><span>${m.r0}</span></div>
+      <div class="dr"><span>Tarefas D0</span><span>${nI(m.d.ac0?.['Total Acionáveis Tarefas'])}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(acT1)}</span></div>
+    </div></div>`;
+
+  // AGENDA
+  const agT0=getTier(m.ag0,TIERS.agenda),agT1=getTier(m.ag1,TIERS.agenda);
+  const agD=m.ag0-m.ag1; const adeD=m.ag_ade0-m.ag_ade1;
+  html+=`<div class="icard">
+    <div class="kn">📅 Agenda ${tRaw(agT0)}</div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.ag1.toFixed(0)}%</div><div class="d0v">${m.ag0.toFixed(0)}%</div></div></div>
+    <div class="evol ${agD>=0?'up':'down'}">${agD>=0?'▲':'▼'} ${agD>=0?'+':''}${agD.toFixed(1)}pp · ${adeD>=0?'+':''}${adeD} aderentes vs D-1</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ % evolução</span><span>${agD>=0?'+':''}${agD.toFixed(1)}pp</span></div>
+      <div class="dr evo-row"><span>Δ Aderentes absoluto</span><span>${adeD>=0?'+':''}${adeD} sellers</span></div>
+      <div class="dr"><span>Agendados D0</span><span>${m.ag_age0}</span></div>
+      <div class="dr"><span>Aderentes D0</span><span>${m.ag_ade0}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(agT1)}</span></div>
+    </div></div>`;
+
+  // TPV
+  const tvT0=getTier(m.tv0,TIERS.tpv),tvT1=getTier(m.tv1,TIERS.tpv);
+  const tvD=m.tv0-m.tv1; const tAbsD=m.t0-m.t1;
+  html+=`<div class="icard">
+    <div class="kn">💰 TPV ${tRaw(tvT0)}</div>
+    <div class="vals"><div><div class="d1v">D-1: ${m.d.tv1?.['TPV Total mês atual']||'-'}</div><div class="d0v" style="font-size:15px">${m.d.tv0?.['TPV Total mês atual']||'-'}</div></div></div>
+    <div class="evol ${tAbsD>=0?'up':'down'}">${tAbsD>=0?'▲':'▼'} R$${Math.abs(tAbsD/1e3).toFixed(0)}K vs D-1</div>
+    <div class="drows">
+      <div class="dr evo-row"><span>Δ Var% mês</span><span>${tvD>=0?'+':''}${tvD.toFixed(1)}pp</span></div>
+      <div class="dr evo-row"><span>Δ TPV absoluto</span><span>R$${(tAbsD>=0?'+':'')}${(tAbsD/1e3).toFixed(0)}K</span></div>
+      <div class="dr"><span>Var% D-1</span><span>${m.tv1.toFixed(0)}%</span></div>
+      <div class="dr"><span>Var% D0</span><span>${m.tv0.toFixed(0)}%</span></div>
+      <div class="dr"><span>TPV Médio D0</span><span>${m.d.tv0?.['TPV médio mês atual']||'-'}</span></div>
+      <div class="dr"><span>Tier D-1</span><span>${tRaw(tvT1)}</span></div>
+    </div></div>`;
+
+  html+=`</div>`;
+  document.getElementById('ind-content').innerHTML=html;
+}
+
+// ===== ALERTAS =====
+function renderAlertas(){
+  const rows=allExecs.map(e=>({e,al:alertScore(e),evo:evolutionScore(e)})).sort((a,b)=>b.al.length-a.al.length);
+  function mkTable(data,el){
+    let h=`<thead><tr><th>Consultor</th><th>Alertas / Status</th><th>KPIs Melhoraram</th><th>Churn D0</th><th>Tier Churn</th><th>Prod D0</th><th>Tier Prod</th></tr></thead><tbody>`;
+    data.forEach(r=>{
+      const m=metrics(r.e);const short=r.e.split(' ').slice(0,2).join(' ');
+      const badges=r.al.map(a=>`<span class="b ${a.includes('CRÍT')?'br':'by'}">${a}</span>`).join(' ')||`<span class="b bg">✓ Sem alertas</span>`;
+      h+=`<tr style="${r.al.some(a=>a.includes('CRÍT'))?'background:#ef444411':r.evo>=5?'background:#22c55e0a':''}">
+        <td class="nc" title="${r.e}">${short}${r.evo>=5?' 🌟':''}</td>
+        <td style="max-width:260px;white-space:normal">${badges}</td>
+        <td><span class="b ${r.evo>=5?'bg':r.evo>=3?'by':'br'}">${r.evo}/6</span></td>
+        <td>${m.ch0.toFixed(1)}%</td><td>${tBadge(m.ch0,TIERS.churn)}</td>
+        <td>${m.pr0}</td><td>${tBadge(m.pr0,TIERS.prod)}</td>
+      </tr>`;
+    });
+    document.getElementById(el).innerHTML=h+'</tbody>';
+  }
+  const alertRows=rows.filter(r=>r.al.length>0);
+  const bestRows=[...rows].sort((a,b)=>b.evo-a.evo).slice(0,5);
+  mkTable(alertRows,'alt-tbl');
+  mkTable(bestRows,'top-tbl');
+}
+
+// ===== NAVEGAÇÃO =====
+function showTab(tab,el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['dir','ind','alert','upload'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none');
+  if(tab==='alert')renderAlertas();
+}
+function setDV(view,el){
+  document.querySelectorAll('#tab-dir .btn').forEach(b=>b.classList.remove('act'));
+  el.classList.add('act');
+  ['resumo','tpv','churn','prod','aware','agenda','acion'].forEach(v=>document.getElementById('dv-'+v).style.display=v===view?'block':'none');
+  const fns={tpv:renderDirTPV,churn:renderDirChurn,prod:renderDirProd,aware:renderDirAware,agenda:renderDirAgenda,acion:renderDirAcion};
+  if(fns[view]) fns[view]();
+}
+
+// ===== UPLOAD =====
+const parsedFiles={};
+function mf(inp,sid){
+  const f=inp.files[0];if(!f)return;
+  document.getElementById(sid).className='ust';document.getElementById(sid).textContent='⏳ Lendo...';
+  const r=new FileReader();
+  r.onload=ev=>{try{const wb=XLSX.read(ev.target.result,{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];parsedFiles[sid]=XLSX.utils.sheet_to_json(ws,{defval:null});document.getElementById(sid).className='ust ok';document.getElementById(sid).textContent='✓ '+f.name;}catch(e){document.getElementById(sid).className='ust er';document.getElementById(sid).textContent='✗ Erro';}};
+  r.readAsArrayBuffer(f);
+}
+function applyData(){
+  const needed=['s-ac1','s-ac0','s-ag1','s-ag0','s-aw1','s-aw0','s-ch1','s-ch0','s-pr1','s-pr0','s-tv1','s-tv0'];
+  const missing=needed.filter(k=>!parsedFiles[k]);
+  if(missing.length){alert('Faltam: '+missing.join(', '));return;}
+  const up=document.getElementById('uprog');up.style.display='block';up.textContent='⏳ Atualizando...';
+  setTimeout(()=>{
+    DATA[D1]={acionaveis:parsedFiles['s-ac1'],agenda:parsedFiles['s-ag1'],awareness:parsedFiles['s-aw1'],net_churn:parsedFiles['s-ch1'],produtividade:parsedFiles['s-pr1'],tpv:parsedFiles['s-tv1']};
+    DATA[D0]={acionaveis:parsedFiles['s-ac0'],agenda:parsedFiles['s-ag0'],awareness:parsedFiles['s-aw0'],net_churn:parsedFiles['s-ch0'],produtividade:parsedFiles['s-pr0'],tpv:parsedFiles['s-tv0']};
+    allExecs=[...new Set([...DATA[D1].acionaveis.map(r=>r['Executivo']),...DATA[D0].acionaveis.map(r=>r['Executivo'])])].sort();
+    renderDirSummary();populateSel();renderInd();
+    up.textContent='✅ Atualizado!';up.style.color='var(--g)';
+  },300);
+}
+
+// ===== PDF =====
+function openPdf(){document.getElementById('pdf-modal').classList.add('open');}
+function closePdf(){document.getElementById('pdf-modal').classList.remove('open');}
+
+function tierRefTable(){
+  const kpis=[
+    {cfg:TIERS.tpv,   icon:'💰'},
+    {cfg:TIERS.acion, icon:'🔄'},
+    {cfg:TIERS.churn, icon:'📉'},
+    {cfg:TIERS.aware, icon:'📣'},
+    {cfg:TIERS.agenda,icon:'📅'},
+    {cfg:TIERS.prod,  icon:'🏃'},
+  ];
+  const bColors={'Performance':'#1e3a8a','Atuação':'#166534'};
+  let t=`<div style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div><strong style="font-size:11px;color:#1e3a8a">📊 TABELA DE REFERÊNCIA DE TIERS — JUN/2026</strong>
+      <div style="font-size:8px;color:#64748b">Metas e faixas de performance por KPI</div></div>
+      <div style="background:#dcfce7;border:2px solid #22c55e;border-radius:6px;padding:5px 10px;font-size:8px;text-align:center">
+        <strong style="color:#166534">⭐ TIER 1 = META DO MÊS</strong><br>
+        <span style="color:#166534">Atingir o Tier 1 = alcançar a meta de Jun/2026</span>
+      </div>
+    </div>
+    <table style="font-size:8px">
+    <thead><tr>
+      <th style="background:#0f172a">KPI</th>
+      <th style="background:#0f172a">Bloco</th>
+      <th style="background:#0f172a">Peso</th>
+      <th style="background:#166534;color:#fff;border:2px solid #22c55e">⭐ TIER 1<br>(META)</th>
+      <th style="background:#1e40af">TIER 2</th>
+      <th style="background:#92400e">TIER 3</th>
+      <th style="background:#7c2d12">TIER 4</th>
+      <th style="background:#991b1b">TIER 5</th>
+      <th style="background:#450a0a">CRÍTICO</th>
+    </tr></thead><tbody>`;
+  kpis.forEach(({cfg,icon})=>{
+    const isInv=cfg.inv;
+    const fmt=v=>isInv?`≥${v}%`:(cfg.unit==='vis/dia'?`≥${v}`:(`≥${v}${cfg.unit==='%'?'%':''}`));
+    t+=`<tr>
+      <td><strong>${icon} ${cfg.label}</strong></td>
+      <td><span style="background:${bColors[cfg.bloco]};color:#fff;padding:1px 5px;border-radius:3px;font-size:7px">${cfg.bloco}</span></td>
+      <td style="text-align:center;font-weight:700">${cfg.peso}</td>
+      <td style="background:#dcfce7;color:#166534;font-weight:800;border:2px solid #22c55e">${fmt(cfg.t1)}</td>
+      <td style="background:#dbeafe;color:#1e40af;font-weight:700">${fmt(cfg.t2)}</td>
+      <td style="background:#fef3c7;color:#92400e;font-weight:700">${fmt(cfg.t3)}</td>
+      <td style="background:#ffedd5;color:#9a3412;font-weight:700">${fmt(cfg.t4)}</td>
+      <td style="background:#fee2e2;color:#991b1b;font-weight:700">${fmt(cfg.t5)}</td>
+      <td style="background:#450a0a;color:#fca5a5;font-weight:800">${cfg.crit}</td>
+    </tr>`;
+  });
+  t+=`</tbody></table>
+  <div style="font-size:7.5px;color:#64748b;margin-top:4px;display:flex;gap:16px">
+    <span>🟢 <strong>Performance:</strong> resultados financeiros e de negócio</span>
+    <span>🔵 <strong>Atuação:</strong> execução e disciplina operacional</span>
+    <span>⚠️ <strong>Crítico:</strong> abaixo do mínimo aceitável</span>
+  </div></div>`;
+  return t;
+}
+
+function doPDF(tipo){
+  closePdf();
+  const d1Val=document.getElementById('bd1').value||'D-1';
+  const d0Val=document.getElementById('bd0').value||'D0';
+  const pdfDs=`D-1: ${d1Val} | D0: ${d0Val}`;
+
+  const sty=`<style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Arial,sans-serif;font-size:10px;color:#1a202c;background:#fff;padding:18px}
+    h1{font-size:15px;color:#1e40af}h2{font-size:12px;color:#1e3a8a;margin:14px 0 5px;border-bottom:2px solid #3b82f6;padding-bottom:3px}
+    .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid #3b82f6}
+    .sub{font-size:9px;color:#64748b;margin-top:2px}
+    table{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:9px}
+    th{background:#1e3a8a;color:#fff;padding:5px 7px;text-align:left;font-size:8px;text-transform:uppercase;white-space:nowrap}
+    th.gt{background:#166534}th.at{background:#1e40af}th.nt{background:#7c3aed}
+    td{padding:4px 7px;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+    td.gc{color:#15803d;font-weight:700;background:#f0fdf4}
+    td.rc{color:#dc2626;background:#fff5f5}
+    td.ac{background:#eff6ff;font-weight:700;color:#1d4ed8;border-left:2px solid #93c5fd}
+    td.evo{background:#f0fdf4;font-weight:700}
+    td.nc-all{background:#dcfce7!important;font-weight:800;color:#166534!important}
+    td.nc-part{background:#fef9c3!important;font-weight:700;color:#854d0e!important}
+    tr.best{background:#ecfdf5!important}tr.crit{background:#fff5f5!important}
+    tr:nth-child(even) td{background:#f8fafc}tr.best td{background:#ecfdf5}tr.crit td{background:#fff5f5}
+    .t1{color:#15803d;font-weight:700}.t2{color:#3f6212}.t3{color:#854d0e}.t4{color:#9a3412}.t5{color:#7c3aed}.tc{color:#dc2626;font-weight:800}
+    .gname{color:#15803d;font-weight:800}.rname{color:#dc2626;font-weight:700}
+    .hero{background:#ecfdf5;border:2px solid #22c55e;border-radius:8px;padding:10px 14px;margin-bottom:12px}
+    .hero h3{font-size:11px;color:#166534;margin-bottom:4px}
+    .legend{font-size:8px;color:#64748b;margin-top:6px;padding:4px 8px;background:#f8fafc;border-radius:4px}
+    .pb{page-break-after:always}
+    .kpi-evo{font-size:8px;color:#64748b}
+    .kpi-badges{font-size:7px;line-height:1.6}
+    .kb-ok{color:#15803d;font-weight:700}
+    .kb-fail{color:#dc2626}
+    .sec-hd{margin:16px 0 4px;padding:8px 12px;background:linear-gradient(135deg,#1e3a8a,#1e40af);border-radius:6px;color:#fff}
+    .sec-hd h2{font-size:13px;color:#fff;border-bottom:none;margin:0 0 2px}
+    .sec-sub{font-size:8px;color:#bfdbfe;margin-top:2px}
+    .sec-warn{background:linear-gradient(135deg,#7f1d1d,#991b1b)}
+    .sec-warn .sec-sub{color:#fecaca}
+    .warn-legend{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+  </style>`;
+
+  function fT(v,cfg){const t=getTier(v,cfg);const cls={T1:'t1',T2:'t2',T3:'t3',T4:'t4',T5:'t5',TC:'tc'}[t]||'';const L={T1:'T1',T2:'T2',T3:'T3',T4:'T4',T5:'T5',TC:'⚠️CRÍT'}[t];return `<span class="${cls}">${L}</span>`;}
+  function fEvo(delta,inv,absVal,absLabel){
+    const pos=inv?delta>0:delta>0;const zero=Math.abs(delta)<0.001;
+    if(zero)return '<span style="color:#94a3b8">—</span>';
+    const col=pos?'#15803d':'#dc2626';const ar=delta>0?'▲':'▼';
+    const sign=delta>=0?'+':'';
+    let s=`<span style="color:${col};font-weight:700">${ar} ${sign}${delta.toFixed(1)}</span>`;
+    if(absVal!==null&&absVal!==undefined){const as2=absVal>=0?'+':'';s+=`<br><span style="color:${col};font-size:7px">(${as2}${absVal}${absLabel||''})</span>`;}
+    return s;
+  }
+  // cell color for delta
+  function dCls(delta,inv){const pos=inv?delta>0:delta>0;return Math.abs(delta)<0.001?'':'evo '+(pos?'gc':'rc');}
+
+  let body='';
+
+  // ===== DIRETORIA PDF — POR KPI =====
+  if(tipo==='dir'||tipo==='all'){
+    const evos=allExecs.map(e=>({e,s:evolutionScore(e),m:metrics(e)})).sort((a,b)=>b.s-a.s);
+    const allImproved=allExecs.filter(e=>{const m2=metrics(e);return (m2.pr0>m2.pr1)&&(m2.aw0>m2.aw1)&&(m2.ch0>m2.ch1)&&(m2.ac0>m2.ac1)&&(m2.ag0>m2.ag1)&&(m2.tv0>m2.tv1);});
+
+    // ---- CAPA / RESUMO GERAL ----
+    body+=`<div class="hd"><div><h1>📊 Relatório Diretoria — Evolução KPI por Seção</h1>
+      <div class="sub">${pdfDs} · 🟢 Verde = evolução positiva · 🌟 = destaque · ↑ = mais próximo de 0 (Churn)</div></div></div>`;
+    body+=tierRefTable();
+
+    // TOP 3 Destaque
+    const top3=evos.slice(0,3);
+    body+=`<div class="hero">
+      <h3>🌟 Destaques do Dia — Melhores Evoluções Gerais</h3>
+      <div style="display:grid;grid-template-columns:repeat(${Math.min(top3.length,3)},1fr);gap:8px;margin-top:6px">
+      ${top3.map((hx,hi)=>{
+        const hxm=hx.m; const medal=hi===0?'🥇':hi===1?'🥈':'🥉';
+        const prD2=hxm.pr0-hxm.pr1; const awD2=hxm.aw0-hxm.aw1; const chD2=hxm.ch0-hxm.ch1;
+        const acD2=hxm.ac0-hxm.ac1; const agD2=hxm.ag0-hxm.ag1; const tvD2=hxm.tv0-hxm.tv1;
+        return `<div style="background:#fff;border-radius:6px;padding:8px 10px;border:2px solid ${hi===0?'#22c55e':hi===1?'#86efac':'#bbf7d0'}">
+          <div style="font-size:10px;font-weight:800;color:#166534;margin-bottom:5px">${medal} ${hx.e.split(' ').slice(0,2).join(' ')} — <strong>${hx.s}/6 KPIs</strong></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-size:8px">
+            <div style="background:${prD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>Prod:</strong> ${prD2>=0?'+':''}${prD2.toFixed(1)}/dia (${(hxm.v0-hxm.v1)>=0?'+':''}${hxm.v0-hxm.v1} vis)</div>
+            <div style="background:${awD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>Aware:</strong> ${awD2>=0?'+':''}${awD2.toFixed(1)}pp (${(hxm.resp0-hxm.resp1)>=0?'+':''}${hxm.resp0-hxm.resp1} resp)</div>
+            <div style="background:${chD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>Churn:</strong> ${chD2>=0?'+':''}${chD2.toFixed(1)}pp (${-(hxm.chN0-hxm.chN1)>=0?'-':'+'}${Math.abs(hxm.chN0-hxm.chN1)} sell)</div>
+            <div style="background:${acD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>Acion:</strong> ${acD2>=0?'+':''}${acD2.toFixed(1)}pp (${(hxm.r0-hxm.r1)>=0?'+':''}${hxm.r0-hxm.r1} rev)</div>
+            <div style="background:${agD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>Agenda:</strong> ${agD2>=0?'+':''}${agD2.toFixed(1)}pp (${(hxm.ag_ade0-hxm.ag_ade1)>=0?'+':''}${hxm.ag_ade0-hxm.ag_ade1} ader)</div>
+            <div style="background:${tvD2>0?'#dcfce7':'#fee2e2'};padding:2px 4px;border-radius:3px"><strong>TPV:</strong> ${tvD2>=0?'+':''}${tvD2.toFixed(1)}pp (R$${((hxm.t0-hxm.t1)>=0?'+':'')}${((hxm.t0-hxm.t1)/1e3).toFixed(0)}K)</div>
+          </div></div>`;
+      }).join('')}
+      </div>
+      ${allImproved.length>0?`<div style="margin-top:8px;font-size:9px;color:#166534;background:#dcfce7;padding:5px 8px;border-radius:4px"><strong>✅ Evolução em TODOS os 6 KPIs:</strong> ${allImproved.map(e=>'<strong>'+e.split(' ').slice(0,2).join(' ')+'</strong>').join(' · ')}</div>`:''}
+    </div>`;
+
+    // Índice resumido — panorama geral (tabela pequena com checkmarks)
+    body+=`<h2>📋 Panorama Geral — Status KPIs por Consultor</h2>
+    <div style="font-size:8px;color:#64748b;margin-bottom:5px">✅ = melhorou · ❌ = piorou · 🟢 Nome verde = todos melhoraram · 🟡 Amarelo = 4-5 · <span style="background:#1e3a8a;color:#fff;padding:1px 4px;border-radius:2px">Performance</span> = financeiro/resultado · <span style="background:#166534;color:#fff;padding:1px 4px;border-radius:2px">Atuação</span> = execução operacional</div>
+    <table><thead>
+    <tr>
+      <th rowspan="2">Consultor</th><th rowspan="2">KPIs ✅</th>
+      <th colspan="3" style="background:#1e3a8a;text-align:center">Performance (financeiro)</th>
+      <th colspan="3" style="background:#166534;text-align:center">Atuação (operacional)</th>
+    </tr>
+    <tr>
+      <th class="nt" style="background:#1e3a8a">🔄 Acion. P3,0</th>
+      <th class="nt" style="background:#1e3a8a">📉 Churn P3,0</th>
+      <th class="nt" style="background:#1e3a8a">💰 TPV P1,0</th>
+      <th class="gt">📣 Aware P1,5</th>
+      <th class="gt">📅 Agenda P1,0</th>
+      <th class="gt">🏃 Prod P0,5</th>
+    </tr></thead><tbody>`;
+    evos.forEach(({e,s})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const hasCrit=alertScore(e).some(a=>a.includes('CRÍT'));
+      const prG=m.pr0>m.pr1;const awG=m.aw0>m.aw1;const chG=m.ch0>m.ch1;const agG=m.ag0>m.ag1;const acG=m.ac0>m.ac1;const tvG=m.tv0>m.tv1;
+      const nameCls3=hasCrit?'rname':s>=6?'nc-all':s>=4?'nc-part':'';
+      body+=`<tr class="${hasCrit?'crit':s>=5?'best':''}">
+        <td class="${nameCls3}">${short}${s>=5?' 🌟':''}${hasCrit?' 🚨':''}</td>
+        <td style="text-align:center"><strong style="color:${s>=5?'#15803d':s>=3?'#854d0e':'#dc2626'}">${s}/6</strong></td>
+        <td class="${acG?'gc':'rc'}" style="text-align:center">${acG?'✅':'❌'}</td>
+        <td class="${chG?'gc':'rc'}" style="text-align:center">${chG?'✅':'❌'}</td>
+        <td class="${tvG?'gc':'rc'}" style="text-align:center">${tvG?'✅':'❌'}</td>
+        <td class="${awG?'gc':'rc'}" style="text-align:center">${awG?'✅':'❌'}</td>
+        <td class="${agG?'gc':'rc'}" style="text-align:center">${agG?'✅':'❌'}</td>
+        <td class="${prG?'gc':'rc'}" style="text-align:center">${prG?'✅':'❌'}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>`;
+
+    // ---- SEÇÃO 1: PRODUTIVIDADE ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd"><h2>🏃 Seção 1 — Produtividade Média por Dia Útil</h2>
+      <div class="sec-sub">Bloco: Atuação · Peso: 0,5 · Melhora = D0 &gt; D-1 · T1(Meta)≥6,0 | T2≥4,7 | T3≥4,1 | T4≥3,6 | T5≥2,8 | Crítico &lt;2,8</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>Prod ${d1Val}</th><th>Prod ${d0Val}</th>
+      <th class="gt">Δ Prod/Dia</th><th class="gt">Δ Visitas Abs.</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+      <th>Visitas D0</th><th>Sellers Visit. D0</th><th>Vis/Dia Útil D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.pr0-a.m.pr0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const prD=m.pr0-m.pr1; const visD=m.v0-m.v1;
+      const prG=m.pr0>m.pr1; const hasCrit=getTier(m.pr0,TIERS.prod)==='TC';
+      body+=`<tr class="${hasCrit?'crit':prG?'best':''}">
+        <td class="${prG?'nc-all':hasCrit?'rname':''}">${short}${prG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.pr1}</td>
+        <td class="${prG?'gc':'rc'}"><strong>${m.pr0}</strong></td>
+        <td class="${dCls(prD,false)}">${fEvo(prD,false,null,' /dia')}</td>
+        <td class="${dCls(visD,false)}">${fEvo(visD,false,null,' vis')}</td>
+        <td>${fT(m.pr1,TIERS.prod)}</td><td>${fT(m.pr0,TIERS.prod)}</td>
+        <td>${m.v0}</td><td>${m.svis0}</td>
+        <td>${m.d.pr0?.['Visitas efetivas por dia útil']||'-'}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend">🟢 Verde = melhorou · 🔴 Vermelho = piorou · Linha destacada = evolução positiva neste KPI</div>`;
+
+    // ---- SEÇÃO 2: AWARENESS ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd"><h2>📣 Seção 2 — Awareness (%)</h2>
+      <div class="sec-sub">Bloco: Atuação · Peso: 1,5 · Melhora = D0 &gt; D-1 · T1(Meta)≥45% | T2≥40,5% | T3≥38,25% | T4≥36% | T5≥33,75% | Crítico &lt;33,75%</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>% Aware ${d1Val}</th><th>% Aware ${d0Val}</th>
+      <th class="gt">Δ %</th>
+      <th class="at">Resp. ${d1Val}</th><th class="at">Resp. ${d0Val}</th><th class="gt">Δ Sellers Abs.</th>
+      <th>Sellers Visit. D0</th><th>SCORE D0</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.aw0-a.m.aw0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const awD=m.aw0-m.aw1; const respD=m.resp0-m.resp1;
+      const awG=m.aw0>m.aw1; const hasCrit=getTier(m.aw0,TIERS.aware)==='TC';
+      body+=`<tr class="${hasCrit?'crit':awG?'best':''}">
+        <td class="${awG?'nc-all':hasCrit?'rname':''}">${short}${awG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.aw1.toFixed(1)}%</td>
+        <td class="${awG?'gc':'rc'}"><strong>${m.aw0.toFixed(1)}%</strong></td>
+        <td class="${dCls(awD,false)}">${fEvo(awD,false,null,' pp')}</td>
+        <td class="ac">${m.resp1}</td>
+        <td class="ac ${respD>0?'gc':respD<0?'rc':''}"><strong>${m.resp0}</strong></td>
+        <td class="${dCls(respD,false)}">${fEvo(respD,false,null,' resp')}</td>
+        <td>${m.svis0}</td>
+        <td>${m.d.aw0?.['SCORE pesquisa']||'-'}</td>
+        <td>${fT(m.aw1,TIERS.aware)}</td><td>${fT(m.aw0,TIERS.aware)}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend">🔵 Azul = número absoluto de respondentes · 🟢 Verde = melhorou</div>`;
+
+    // ---- SEÇÃO 3: NET CHURN ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd sec-warn"><h2>📉 Seção 3 — Net Churn</h2>
+      <div class="sec-sub">Bloco: Performance · Peso: 3,0 · ⚠️ Lógica invertida: mais próximo de 0% = MELHOR · Δ% positivo = ÓTIMO<br>
+      T1(Meta)≥−2,69% | T2≥−3,04% | T3≥−3,50% | T4≥−3,76% | T5≥−4,02% | Crítico &lt;−4,02%</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>Churn ${d1Val}</th><th>Churn ${d0Val}</th>
+      <th class="gt">Δ % Churn <span style="font-size:7px">(↑=MELHOR)</span></th>
+      <th class="gt">Δ Sellers em Churn <span style="font-size:7px">(-=MELHOR)</span></th>
+      <th class="at">Em Churn ${d1Val}</th><th class="at">Em Churn ${d0Val}</th>
+      <th>Reativados D0</th><th>Ativos D0</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.ch0-a.m.ch0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const chD=m.ch0-m.ch1; const chNd=m.chN0-m.chN1; const chBetter=-chNd;
+      const chG=m.ch0>m.ch1; const hasCrit=getTier(m.ch0,TIERS.churn)==='TC';
+      body+=`<tr class="${hasCrit?'crit':chG?'best':''}">
+        <td class="${chG?'nc-all':hasCrit?'rname':''}">${short}${chG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.ch1.toFixed(1)}%</td>
+        <td class="${chG?'gc':'rc'}"><strong>${m.ch0.toFixed(1)}%</strong></td>
+        <td class="${dCls(chD,true)}">${fEvo(chD,true,null,' pp')} <span style="font-size:7px;color:#64748b">(↑=melhor)</span></td>
+        <td class="${chBetter>0?'gc':chBetter<0?'rc':''}">
+          ${chBetter>0?`<span style="color:#15803d;font-weight:700">▲ -${Math.abs(chNd)} sellers (MENOS saídas ✅)</span>`
+                     :chBetter<0?`<span style="color:#dc2626;font-weight:700">▼ +${Math.abs(chNd)} sellers (MAIS saídas ❌)</span>`
+                     :'<span style="color:#64748b">= sem mudança</span>'}
+        </td>
+        <td class="ac" style="color:#dc2626">${m.chN1}</td>
+        <td class="ac ${chBetter>0?'gc':chBetter<0?'rc'+'':''}" style="${chBetter>0?'color:#15803d':'color:#dc2626'}"><strong>${m.chN0}</strong></td>
+        <td style="color:#22c55e">${nI(m.d.ch0?.['Sellers Reativados'])}</td>
+        <td>${m.atv0}</td>
+        <td>${fT(m.ch1,TIERS.churn)}</td><td>${fT(m.ch0,TIERS.churn)}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend warn-legend">⚠️ <strong>Net Churn — leitura dos dados:</strong><br>
+      • Δ% <strong>positivo</strong> (ex: -9,2% → -7,5% = <strong>+1,7pp</strong>) = MELHOROU (foi de mais negativo para menos negativo = mais próximo de 0) ✅<br>
+      • Δ% <strong>negativo</strong> (ex: -7,5% → -9,2% = <strong>-1,7pp</strong>) = PIOROU ❌<br>
+      • Sellers em Churn: número MENOR no D0 = MELHOR (menos clientes saindo)
+    </div>`;
+
+    // ---- SEÇÃO 4: ADERÊNCIA À AGENDA ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd"><h2>📅 Seção 4 — Aderência à Agenda</h2>
+      <div class="sec-sub">Bloco: Atuação · Peso: 1,0 · Melhora = D0 &gt; D-1 · T1(Meta)≥55% | T2≥49,5% | T3≥44% | T4≥38,5% | T5≥33% | Crítico &lt;33%</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>Agenda ${d1Val}</th><th>Agenda ${d0Val}</th>
+      <th class="gt">Δ %</th><th class="gt">Δ Aderentes Abs.</th>
+      <th class="at">Agendados D0</th>
+      <th class="at">Ader. ${d1Val}</th><th class="at">Ader. ${d0Val}</th>
+      <th>Sellers Visit. D0</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.ag0-a.m.ag0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const agD=m.ag0-m.ag1; const adeD=m.ag_ade0-m.ag_ade1;
+      const agG=m.ag0>m.ag1; const hasCrit=getTier(m.ag0,TIERS.agenda)==='TC';
+      body+=`<tr class="${hasCrit?'crit':agG?'best':''}">
+        <td class="${agG?'nc-all':hasCrit?'rname':''}">${short}${agG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.ag1.toFixed(0)}%</td>
+        <td class="${agG?'gc':'rc'}"><strong>${m.ag0.toFixed(0)}%</strong></td>
+        <td class="${dCls(agD,false)}">${fEvo(agD,false,null,' pp')}</td>
+        <td class="${dCls(adeD,false)}">${fEvo(adeD,false,null,' sellers')}</td>
+        <td class="ac">${m.ag_age0}</td>
+        <td class="ac">${m.ag_ade1}</td>
+        <td class="ac ${adeD>0?'gc':adeD<0?'rc':''}"><strong>${m.ag_ade0}</strong></td>
+        <td>${m.svis0}</td>
+        <td>${fT(m.ag1,TIERS.agenda)}</td><td>${fT(m.ag0,TIERS.agenda)}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend">🟢 Verde = melhorou · 🔵 Azul = números absolutos de aderentes e agendados</div>`;
+
+    // ---- SEÇÃO 5: ACIONÁVEIS COMERCIAIS ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd"><h2>🔄 Seção 5 — Acionáveis Comerciais</h2>
+      <div class="sec-sub">Bloco: Performance · Peso: 3,0 · Melhora = D0 &gt; D-1 · T1(Meta)≥18% | T2≥16,5% | T3≥15% | T4≥10,5% | T5≥6,3% | Crítico &lt;6,3%</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>% Revert. ${d1Val}</th><th>% Revert. ${d0Val}</th>
+      <th class="gt">Δ %</th>
+      <th class="at">Revert. ${d1Val}</th><th class="at">Revert. ${d0Val}</th><th class="gt">Δ Revertidos Abs.</th>
+      <th>Tarefas D0</th><th>SCORE D0</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.ac0-a.m.ac0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const acD=m.ac0-m.ac1; const revD=m.r0-m.r1;
+      const acG=m.ac0>m.ac1; const hasCrit=getTier(m.ac0,TIERS.acion)==='TC';
+      body+=`<tr class="${hasCrit?'crit':acG?'best':''}">
+        <td class="${acG?'nc-all':hasCrit?'rname':''}">${short}${acG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.ac1.toFixed(0)}%</td>
+        <td class="${acG?'gc':'rc'}"><strong>${m.ac0.toFixed(0)}%</strong></td>
+        <td class="${dCls(acD,false)}">${fEvo(acD,false,null,' pp')}</td>
+        <td class="ac">${m.r1}</td>
+        <td class="ac ${revD>0?'gc':revD<0?'rc':''}"><strong>${m.r0}</strong></td>
+        <td class="${dCls(revD,false)}">${fEvo(revD,false,null,' revert.')}</td>
+        <td>${nI(m.d.ac0?.['Total Acionáveis Tarefas'])}</td>
+        <td>${m.d.ac0?.['SCORE acionáveis comerciais']||'-'}</td>
+        <td>${fT(m.ac1,TIERS.acion)}</td><td>${fT(m.ac0,TIERS.acion)}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend">🔵 Azul = número absoluto de acionáveis revertidos · 🟢 Verde = melhorou</div>`;
+
+    // ---- SEÇÃO 6: TPV ----
+    body+=`<div class="pb"></div>`;
+    body+=`<div class="sec-hd"><h2>💰 Seção 6 — TPV (Total de Pagamentos)</h2>
+      <div class="sec-sub">Bloco: Performance · Peso: 1,0 · Melhora = D0 &gt; D-1 · T1(Meta)≥98,26% | T2≥96,83% | T3≥95,40% | T4≥93,49% | T5≥89,68% | Crítico &lt;89,68%</div></div>
+    <table><thead><tr>
+      <th>Consultor</th>
+      <th>TPV Total ${d1Val}</th><th>TPV Total ${d0Val}</th>
+      <th class="gt">Δ TPV R$ Abs.</th>
+      <th>Var% ${d1Val}</th><th>Var% ${d0Val}</th>
+      <th class="gt">Δ Var%</th>
+      <th>TPV Médio D0</th><th>TPV Médio Mês Ant.</th>
+      <th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    [...evos].sort((a,b)=>b.m.tv0-a.m.tv0).forEach(({e})=>{
+      const m=metrics(e); const short=e.split(' ').slice(0,2).join(' ');
+      const tvD=m.tv0-m.tv1; const tAbsD=m.t0-m.t1;
+      const tvG=m.tv0>m.tv1; const hasCrit=getTier(m.tv0,TIERS.tpv)==='TC';
+      body+=`<tr class="${hasCrit?'crit':tvG?'best':''}">
+        <td class="${tvG?'nc-all':hasCrit?'rname':''}">${short}${tvG?' ✅':hasCrit?' 🚨':''}</td>
+        <td>${m.d.tv1?.['TPV Total mês atual']||'-'}</td>
+        <td class="${tvG?'gc':'rc'}"><strong>${m.d.tv0?.['TPV Total mês atual']||'-'}</strong></td>
+        <td class="${dCls(tAbsD,false)}">R$${tAbsD>=0?'+':''}${(tAbsD/1e3).toFixed(0)}K</td>
+        <td>${m.tv1.toFixed(0)}%</td>
+        <td class="${tvG?'gc':'rc'}"><strong>${m.tv0.toFixed(0)}%</strong></td>
+        <td class="${dCls(tvD,false)}">${fEvo(tvD,false,null,' pp')}</td>
+        <td>${m.d.tv0?.['TPV médio mês atual']||'-'}</td>
+        <td>${m.d.tv0?.['TPV médio mês passado']||'-'}</td>
+        <td>${fT(m.tv1,TIERS.tpv)}</td><td>${fT(m.tv0,TIERS.tpv)}</td>
+      </tr>`;
+    });
+    body+=`</tbody></table>
+    <div class="legend">🟢 Verde = melhorou vs D-1 · Δ TPV R$ = variação em reais absolutos entre D-1 e D0</div>`;
+  }
+
+  // ===== INDIVIDUAL PDF — POR KPI =====
+  if(tipo==='ind'||tipo==='all'){
+    const exec=document.getElementById('exec-sel').value;
+    const m=metrics(exec); const al=alertScore(exec); const evo=evolutionScore(exec);
+    if(tipo==='all') body+=`<div class="pb"></div>`;
+
+    body+=`<div class="hd"><div>
+      <h1>👤 Relatório Individual — ${exec}</h1>
+      <div class="sub">${pdfDs} · ${evo}/6 KPIs melhoraram${evo===6?' 🌟 TODOS melhoraram!':''}</div>
+    </div></div>`;
+
+    if(al.length) body+=`<p style="background:#fff5f5;padding:6px 10px;border-radius:4px;margin-bottom:8px;font-size:9px;color:#dc2626"><strong>🚨 Alertas:</strong> ${al.join(' · ')}</p>`;
+    body+=tierRefTable();
+
+    // Sumário visual do consultor
+    body+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+    ${[
+      {icon:'🏃',label:'Produtividade',bloco:'Atuação',peso:'0,5',v0:m.pr0,v1:m.pr1,d:m.pr0-m.pr1,suf:'/dia',good:m.pr0>m.pr1,abs:`${(m.v0-m.v1)>=0?'+':''}${m.v0-m.v1} vis`,tier:fT(m.pr0,TIERS.prod),meta:'≥6,0'},
+      {icon:'📣',label:'Awareness',bloco:'Atuação',peso:'1,5',v0:m.aw0.toFixed(1)+'%',v1:m.aw1.toFixed(1)+'%',d:m.aw0-m.aw1,suf:'pp',good:m.aw0>m.aw1,abs:`${(m.resp0-m.resp1)>=0?'+':''}${m.resp0-m.resp1} resp`,tier:fT(m.aw0,TIERS.aware),meta:'≥45%'},
+      {icon:'📉',label:'Net Churn',bloco:'Performance',peso:'3,0',v0:m.ch0.toFixed(1)+'%',v1:m.ch1.toFixed(1)+'%',d:m.ch0-m.ch1,suf:'pp ↑=✅',good:m.ch0>m.ch1,abs:`${-(m.chN0-m.chN1)>=0?'-':'+'}${Math.abs(m.chN0-m.chN1)} sell`,tier:fT(m.ch0,TIERS.churn),meta:'≥−2,69%'},
+      {icon:'📅',label:'Agenda',bloco:'Atuação',peso:'1,0',v0:m.ag0.toFixed(0)+'%',v1:m.ag1.toFixed(0)+'%',d:m.ag0-m.ag1,suf:'pp',good:m.ag0>m.ag1,abs:`${(m.ag_ade0-m.ag_ade1)>=0?'+':''}${m.ag_ade0-m.ag_ade1} ader`,tier:fT(m.ag0,TIERS.agenda),meta:'≥55%'},
+      {icon:'🔄',label:'Acionáveis',bloco:'Performance',peso:'3,0',v0:m.ac0.toFixed(0)+'%',v1:m.ac1.toFixed(0)+'%',d:m.ac0-m.ac1,suf:'pp',good:m.ac0>m.ac1,abs:`${(m.r0-m.r1)>=0?'+':''}${m.r0-m.r1} rev`,tier:fT(m.ac0,TIERS.acion),meta:'≥18%'},
+      {icon:'💰',label:'TPV',bloco:'Performance',peso:'1,0',v0:m.tv0.toFixed(0)+'%',v1:m.tv1.toFixed(0)+'%',d:m.tv0-m.tv1,suf:'pp',good:m.tv0>m.tv1,abs:`R$${((m.t0-m.t1)>=0?'+':'')}${((m.t0-m.t1)/1e3).toFixed(0)}K`,tier:fT(m.tv0,TIERS.tpv),meta:'≥98,26%'},
+    ].map(k=>`<div style="border:2px solid ${k.good?'#22c55e':'#ef4444'};border-radius:8px;padding:8px 10px;background:${k.good?'#f0fdf4':'#fff5f5'}">
+      <div style="font-size:9px;font-weight:800;color:${k.good?'#166534':'#dc2626'};margin-bottom:2px">${k.icon} ${k.label} ${k.good?'✅':'❌'}</div>
+      <div style="margin-bottom:2px">
+        <span style="font-size:7px;background:${k.bloco==='Performance'?'#1e3a8a':'#166534'};color:#fff;padding:1px 4px;border-radius:2px">${k.bloco}</span>
+        <span style="font-size:7px;color:#64748b;margin-left:3px">Peso ${k.peso}</span>
+        <span style="font-size:7px;color:#166534;margin-left:3px;font-weight:700">Meta: ${k.meta}</span>
+      </div>
+      <div style="font-size:8px;color:#64748b">D-1: ${k.v1}</div>
+      <div style="font-size:13px;font-weight:800;color:${k.good?'#166534':'#dc2626'}">${k.v0}</div>
+      <div style="font-size:9px;margin-top:2px;color:${k.good?'#15803d':'#dc2626'};font-weight:700">${k.d>=0?'+':''}${typeof k.d==='number'?k.d.toFixed(1):k.d}${k.suf}</div>
+      <div style="font-size:8px;color:#64748b">${k.abs}</div>
+      <div style="margin-top:3px">${k.tier}</div>
+    </div>`).join('')}
+    </div>`;
+
+    // Tabelas individuais por KPI
+    // PROD individual
+    body+=`<h2>🏃 KPI 1 — Produtividade Média por Dia Útil <span style="font-size:9px;background:#166534;color:#fff;padding:1px 6px;border-radius:3px">Atuação · Peso 0,5</span></h2>
+    <table><thead><tr>
+      <th>Métrica</th><th>${d1Val}</th><th>${d0Val}</th>
+      <th class="gt">Δ %/Perf.</th><th class="gt">Δ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    const prD=m.pr0-m.pr1; const visD=m.v0-m.v1;
+    body+=`<tr class="${prD>0?'best':prD<0?'crit':''}">
+      <td><strong>Prod Média/Dia Útil</strong></td>
+      <td>${m.pr1} vis/dia</td><td class="${prD>0?'gc':'rc'}"><strong>${m.pr0} vis/dia</strong></td>
+      <td class="${dCls(prD,false)}">${fEvo(prD,false,null,' /dia')}</td>
+      <td class="${dCls(visD,false)}">${fEvo(visD,false,null,' visitas')}</td>
+      <td>${fT(m.pr1,TIERS.prod)}</td><td>${fT(m.pr0,TIERS.prod)}</td>
+    </tr>
+    <tr><td>Total Visitas</td><td>${m.v1}</td><td class="${visD>0?'gc':visD<0?'rc':''}"><strong>${m.v0}</strong></td>
+      <td colspan="4" class="${dCls(visD,false)}">${fEvo(visD,false,null,' visitas absolutas')}</td></tr>
+    <tr><td>Sellers Visitados</td><td>${m.svis1}</td><td><strong>${m.svis0}</strong></td>
+      <td colspan="4" class="${dCls(m.svis0-m.svis1,false)}">${fEvo(m.svis0-m.svis1,false,null,' sellers')}</td></tr>
+    <tr><td>Vis. Efetivas/Dia Útil</td><td>${m.d.pr1?.['Visitas efetivas por dia útil']||'-'}</td><td>${m.d.pr0?.['Visitas efetivas por dia útil']||'-'}</td>
+      <td colspan="4" class="kpi-evo">Visitas efetivas D0: ${m.d.pr0?.['Visitas efetivas']||'-'}</td></tr>`;
+    body+=`</tbody></table>`;
+
+    // AWARENESS individual
+    body+=`<h2>📣 KPI 2 — Awareness <span style="font-size:9px;background:#166534;color:#fff;padding:1px 6px;border-radius:3px">Atuação · Peso 1,5</span></h2>
+    <table><thead><tr>
+      <th>Métrica</th><th>D-1</th><th>D0</th>
+      <th class="gt">Δ %</th><th class="gt">Δ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    const awD=m.aw0-m.aw1; const respD=m.resp0-m.resp1;
+    body+=`<tr class="${awD>0?'best':awD<0?'crit':''}">
+      <td><strong>% Awareness</strong></td>
+      <td>${m.aw1.toFixed(1)}%</td><td class="${awD>0?'gc':'rc'}"><strong>${m.aw0.toFixed(1)}%</strong></td>
+      <td class="${dCls(awD,false)}">${fEvo(awD,false,null,' pp')}</td>
+      <td class="${dCls(respD,false)}">${fEvo(respD,false,null,' sellers resp.')}</td>
+      <td>${fT(m.aw1,TIERS.aware)}</td><td>${fT(m.aw0,TIERS.aware)}</td>
+    </tr>
+    <tr><td>Sellers Responderam</td><td class="ac">${m.resp1}</td><td class="ac ${respD>0?'gc':respD<0?'rc':''}"><strong>${m.resp0}</strong></td>
+      <td colspan="4" class="${dCls(respD,false)}">${fEvo(respD,false,null,' sellers (valor absoluto)')}</td></tr>
+    <tr><td>Sellers Visitados</td><td>${m.svis1}</td><td><strong>${m.svis0}</strong></td>
+      <td colspan="4" class="kpi-evo">SCORE pesquisa D0: ${m.d.aw0?.['SCORE pesquisa']||'-'}</td></tr>`;
+    body+=`</tbody></table>`;
+
+    // NET CHURN individual
+    const chD=m.ch0-m.ch1; const chNd=m.chN0-m.chN1; const chBetter=chD>0;
+    body+=`<h2>📉 KPI 3 — Net Churn <span style="font-size:9px;background:#1e3a8a;color:#fff;padding:1px 6px;border-radius:3px">Performance · Peso 3,0</span> <span style="font-size:9px;color:#dc2626">↑ = MELHOR</span></h2>
+    <div style="background:#fef3c7;border:1px solid #fcd34d;border-radius:4px;padding:5px 8px;margin-bottom:6px;font-size:8px;color:#92400e">
+      ⚠️ Leia assim: Churn de -9,2% → -7,5% = Δ +1,7pp = ✅ MELHOROU (foi de mais negativo para menos negativo = mais próximo de 0)
+    </div>
+    <table><thead><tr>
+      <th>Métrica</th><th>D-1</th><th>D0</th>
+      <th class="gt">Δ (↑=MELHOR)</th><th class="gt">Δ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    body+=`<tr class="${chBetter?'best':'crit'}">
+      <td><strong>% Net Churn</strong></td>
+      <td>${m.ch1.toFixed(1)}%</td><td class="${chBetter?'gc':'rc'}"><strong>${m.ch0.toFixed(1)}%</strong></td>
+      <td class="${dCls(chD,true)}">${fEvo(chD,true,null,' pp')} <span style="font-size:7px">(↑=melhor)</span></td>
+      <td class="${-chNd>=0?'gc':'rc'}">${-chNd>=0
+        ?`<span style="color:#15803d;font-weight:700">▲ -${Math.abs(chNd)} sellers em churn ✅</span>`
+        :`<span style="color:#dc2626;font-weight:700">▼ +${Math.abs(chNd)} sellers em churn ❌</span>`}</td>
+      <td>${fT(m.ch1,TIERS.churn)}</td><td>${fT(m.ch0,TIERS.churn)}</td>
+    </tr>
+    <tr><td>Sellers em Churn</td><td class="ac" style="color:#dc2626">${m.chN1}</td>
+      <td class="ac ${-chNd>=0?'gc':'rc'}" style="color:${-chNd>=0?'#15803d':'#dc2626'}"><strong>${m.chN0}</strong></td>
+      <td colspan="4" class="${-chNd>=0?'gc':'rc'}">${-chNd>=0?`-${Math.abs(chNd)} sellers saíram MENOS ✅`:`+${Math.abs(chNd)} sellers saíram MAIS ❌`}</td></tr>
+    <tr><td>Sellers Reativados D0</td><td>-</td><td style="color:#22c55e"><strong>${nI(m.d.ch0?.['Sellers Reativados'])}</strong></td>
+      <td colspan="4" class="kpi-evo">Sellers Ativos D0: ${m.atv0} · Mês passado: ${nI(m.d.ch0?.['Sellers ativos mês passado'])}</td></tr>`;
+    body+=`</tbody></table>`;
+
+    // AGENDA individual
+    const agD=m.ag0-m.ag1; const adeD=m.ag_ade0-m.ag_ade1;
+    body+=`<h2>📅 KPI 4 — Aderência à Agenda <span style="font-size:9px;background:#166534;color:#fff;padding:1px 6px;border-radius:3px">Atuação · Peso 1,0</span></h2>
+    <table><thead><tr>
+      <th>Métrica</th><th>D-1</th><th>D0</th>
+      <th class="gt">Δ %</th><th class="gt">Δ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    body+=`<tr class="${agD>0?'best':agD<0?'crit':''}">
+      <td><strong>% Aderência à Agenda</strong></td>
+      <td>${m.ag1.toFixed(0)}%</td><td class="${agD>0?'gc':'rc'}"><strong>${m.ag0.toFixed(0)}%</strong></td>
+      <td class="${dCls(agD,false)}">${fEvo(agD,false,null,' pp')}</td>
+      <td class="${dCls(adeD,false)}">${fEvo(adeD,false,null,' sellers aderentes')}</td>
+      <td>${fT(m.ag1,TIERS.agenda)}</td><td>${fT(m.ag0,TIERS.agenda)}</td>
+    </tr>
+    <tr><td>Sellers Aderentes</td><td class="ac">${m.ag_ade1}</td>
+      <td class="ac ${adeD>0?'gc':adeD<0?'rc':''}"><strong>${m.ag_ade0}</strong></td>
+      <td colspan="4" class="${dCls(adeD,false)}">${fEvo(adeD,false,null,' sellers (valor absoluto)')}</td></tr>
+    <tr><td>Sellers Agendados D0</td><td>-</td><td><strong>${m.ag_age0}</strong></td>
+      <td colspan="4" class="kpi-evo">Sellers Visitados D0: ${m.svis0}</td></tr>`;
+    body+=`</tbody></table>`;
+
+    // ACIONÁVEIS individual
+    const acD=m.ac0-m.ac1; const revD=m.r0-m.r1;
+    body+=`<h2>🔄 KPI 5 — Acionáveis Comerciais <span style="font-size:9px;background:#1e3a8a;color:#fff;padding:1px 6px;border-radius:3px">Performance · Peso 3,0</span></h2>
+    <table><thead><tr>
+      <th>Métrica</th><th>D-1</th><th>D0</th>
+      <th class="gt">Δ %</th><th class="gt">Δ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    body+=`<tr class="${acD>0?'best':acD<0?'crit':''}">
+      <td><strong>% Tarefa Revertida</strong></td>
+      <td>${m.ac1.toFixed(0)}%</td><td class="${acD>0?'gc':'rc'}"><strong>${m.ac0.toFixed(0)}%</strong></td>
+      <td class="${dCls(acD,false)}">${fEvo(acD,false,null,' pp')}</td>
+      <td class="${dCls(revD,false)}">${fEvo(revD,false,null,' acionáveis revertidos')}</td>
+      <td>${fT(m.ac1,TIERS.acion)}</td><td>${fT(m.ac0,TIERS.acion)}</td>
+    </tr>
+    <tr><td>Total Revertidos</td><td class="ac">${m.r1}</td>
+      <td class="ac ${revD>0?'gc':revD<0?'rc':''}"><strong>${m.r0}</strong></td>
+      <td colspan="4" class="${dCls(revD,false)}">${fEvo(revD,false,null,' revertidos (valor absoluto)')}</td></tr>
+    <tr><td>Total Tarefas D0</td><td>-</td><td><strong>${nI(m.d.ac0?.['Total Acionáveis Tarefas'])}</strong></td>
+      <td colspan="4" class="kpi-evo">SCORE D0: ${m.d.ac0?.['SCORE acionáveis comerciais']||'-'}</td></tr>`;
+    body+=`</tbody></table>`;
+
+    // TPV individual
+    const tvD=m.tv0-m.tv1; const tAbsD=m.t0-m.t1;
+    body+=`<h2>💰 KPI 6 — TPV <span style="font-size:9px;background:#1e3a8a;color:#fff;padding:1px 6px;border-radius:3px">Performance · Peso 1,0</span></h2>
+    <table><thead><tr>
+      <th>Métrica</th><th>D-1</th><th>D0</th>
+      <th class="gt">Δ %</th><th class="gt">Δ R$ Absoluto</th><th>Tier D-1</th><th>Tier D0</th>
+    </tr></thead><tbody>`;
+    body+=`<tr class="${tvD>0?'best':tvD<0?'crit':''}">
+      <td><strong>Var% TPV vs Mês Ant.</strong></td>
+      <td>${m.tv1.toFixed(0)}%</td><td class="${tvD>0?'gc':'rc'}"><strong>${m.tv0.toFixed(0)}%</strong></td>
+      <td class="${dCls(tvD,false)}">${fEvo(tvD,false,null,' pp')}</td>
+      <td class="${dCls(tAbsD,false)}">R$${tAbsD>=0?'+':''}${(tAbsD/1e3).toFixed(0)}K</td>
+      <td>${fT(m.tv1,TIERS.tpv)}</td><td>${fT(m.tv0,TIERS.tpv)}</td>
+    </tr>
+    <tr><td>TPV Total D0</td><td>${m.d.tv1?.['TPV Total mês atual']||'-'}</td>
+      <td class="${tAbsD>0?'gc':tAbsD<0?'rc':''}"><strong>${m.d.tv0?.['TPV Total mês atual']||'-'}</strong></td>
+      <td colspan="4" class="${dCls(tAbsD,false)}">R$${tAbsD>=0?'+':''}${(tAbsD/1e3).toFixed(0)}K vs D-1</td></tr>
+    <tr><td>TPV Médio D0</td><td>${m.d.tv1?.['TPV médio mês atual']||'-'}</td>
+      <td><strong>${m.d.tv0?.['TPV médio mês atual']||'-'}</strong></td>
+      <td colspan="4" class="kpi-evo">Mês anterior: ${m.d.tv0?.['TPV médio mês passado']||'-'}</td></tr>`;
+    body+=`</tbody></table>
+    <div class="legend">
+      🟢 = evolução positiva · 🔴 = queda · 🔵 = valor absoluto<br>
+      <strong>Net Churn:</strong> Δ% positivo = mais próximo de 0 = MELHOR · Sellers em Churn: número menor = MELHOR
+    </div>`;
+  }
+
+  const win=window.open('','_blank');
+  win.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório KPI · ${pdfDs}</title>${sty}</head><body>${body}<div style="margin-top:24px;font-size:8px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:6px">Dashboard KPI v7 · ${pdfDs} · 🟢 Verde=evolução positiva · Net Churn: Δ% positivo = mais próximo de 0 = MELHOR</div></body></html>`);
+  win.document.close();
+  setTimeout(()=>win.print(),700);
+}
+
+// ===== DATE SYNC =====
+function syncDates(){
+  const d1=document.getElementById('bd1').value||'D-1';
+  const d0=document.getElementById('bd0').value||'D0';
+  // Update page title
+  document.title=`Dashboard KPI — D-1: ${d1} | D0: ${d0}`;
+  // Re-render the active HTML panel tab so column headers update immediately
+  const activeTab=document.querySelector('.tab-content.active');
+  if(activeTab){
+    const tabId=activeTab.id;
+    if(tabId==='tab-dir') renderDir();
+    else if(tabId==='tab-ind'){const sel=document.getElementById('exec-sel');if(sel)renderInd(sel.value);}
+  }
+}
+
+// ===== INIT =====
+function init(){
+  allExecs=[...new Set([...DATA[D1].acionaveis.map(r=>r['Executivo']),...DATA[D0].acionaveis.map(r=>r['Executivo'])])].sort();
+  renderDirSummary();populateSel();renderInd();
+}
+init();
+(function(){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);})();
+</script>
+</body>
+</html>
